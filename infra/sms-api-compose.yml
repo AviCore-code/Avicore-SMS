@@ -36,26 +36,14 @@ services:
       disable: true
     network_mode: host
     depends_on:
-       command:
-      - /bin/sh
-      - -ec
-      - |
-        wget -qO /tmp/avicore-bootstrap.sql https://raw.githubusercontent.com/AviCore-code/Avicore-SMS/main/infra/vps-bootstrap.sql
-        psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 55436 -U supabase_admin -d postgres -f /tmp/avicore-bootstrap.sql
-  auth:
-        condition: service_started
+      auth:
+        condition: service_healthy
     environment:
       PGPASSWORD: ${POSTGRES_PASSWORD}
     command:
       - /bin/sh
       - -ec
       - |
-        for i in $(seq 1 120); do
-          ready=$(psql -h 127.0.0.1 -p 55436 -U supabase_admin -d postgres -Atqc "SELECT CASE WHEN to_regclass('auth.users') IS NULL THEN 'no' ELSE 'yes' END" 2>/dev/null || true)
-          [ "$ready" = "yes" ] && break
-          sleep 2
-        done
-        [ "$ready" = "yes" ]
         wget -qO /tmp/avicore-bootstrap.sql https://raw.githubusercontent.com/AviCore-code/Avicore-SMS/main/infra/vps-bootstrap.sql
         psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 55436 -U supabase_admin -d postgres -f /tmp/avicore-bootstrap.sql
   auth:
