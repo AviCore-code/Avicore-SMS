@@ -31,12 +31,18 @@ services:
   bootstrap:
     image: postgres:17-alpine
     container_name: avicore-sms-auth-bootstrap
-    restart: on-failure
+    restart: "no"
     healthcheck:
       disable: true
     network_mode: host
     depends_on:
-      auth:
+       command:
+      - /bin/sh
+      - -ec
+      - |
+        wget -qO /tmp/avicore-bootstrap.sql https://raw.githubusercontent.com/AviCore-code/Avicore-SMS/main/infra/vps-bootstrap.sql
+        psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 55436 -U supabase_admin -d postgres -f /tmp/avicore-bootstrap.sql
+  auth:
         condition: service_started
     environment:
       PGPASSWORD: ${POSTGRES_PASSWORD}
@@ -57,6 +63,12 @@ services:
     container_name: avicore-sms-auth
     restart: unless-stopped
     network_mode: host
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9998/health"]
+      timeout: 5s
+      interval: 5s
+      retries: 10
+      start_period: 5s
     depends_on:
       db:
         condition: service_healthy
