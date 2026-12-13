@@ -44,7 +44,7 @@ services:
     environment:
       GOTRUE_API_HOST: 127.0.0.1
       GOTRUE_API_PORT: 9998
-      GOTRUE_API_EXTERNAL_URL: https://sms-api.avicore.systems/auth/v1
+      API_EXTERNAL_URL: https://sms-api.avicore.systems/auth/v1
       GOTRUE_DB_DRIVER: postgres
       GOTRUE_DB_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@127.0.0.1:55436/avicore_sms?sslmode=disable
       GOTRUE_SITE_URL: https://avicore-sms.web.app
@@ -75,33 +75,5 @@ services:
       PGRST_SERVER_PORT: 3050
       PGRST_JWT_SECRET: ${JWT_SECRET}
       PGRST_OPENAPI_SERVER_PROXY_URI: https://sms-api.avicore.systems
-  caddy:
-    image: caddy:2.10-alpine
-    container_name: avicore-sms-caddy
-    restart: unless-stopped
-    network_mode: host
-    depends_on:
-      - auth
-      - rest
-    volumes:
-      - caddy_data:/data
-      - caddy_config:/config
-    configs:
-      - source: caddyfile
-        target: /etc/caddy/Caddyfile
-configs:
-  caddyfile:
-    content: |
-      sms-api.avicore.systems {
-        handle_path /auth/v1/* {
-          reverse_proxy 127.0.0.1:9998
-        }
-        handle_path /rest/v1/* {
-          reverse_proxy 127.0.0.1:3050
-        }
-        respond "not found" 404
-      }
 volumes:
   sms_auth_data:
-  caddy_data:
-  caddy_config:
