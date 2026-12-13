@@ -81,7 +81,7 @@ export default function MainLayout() {
           <div>
             <small>SAFETY OPERATIONS WORKSPACE</small>
             <h1>{pageTitle}</h1>
-            <strong>{profile?.full_name || "UOA Offshore"}</strong>
+            {profile?.full_name && <strong>{profile.full_name}</strong>}
             <span>{profile?.department || "Safety Management System"}</span>
           </div>
           <div className="topbar-actions">
