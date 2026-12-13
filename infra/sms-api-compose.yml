@@ -1,0 +1,107 @@
+name: avicore-sms-auth
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: avicore-sms-auth-db
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - sms_auth_data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: avicore_sms
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        docker-entrypoint.sh postgres -c listen_addresses=127.0.0.1 -p 55436 &
+        pgpid=$$!
+        until pg_isready -h 127.0.0.1 -p 55436 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"; do sleep 2; done
+        for i in $$(seq 1 120); do
+          exists=$$(psql -h 127.0.0.1 -p 55436 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -Atqc "SELECT to_regclass('auth.users')" 2>/dev/null || true)
+          [ "$$exists" = "auth.users" ] && break
+          sleep 2
+        done
+        [ "$$exists" = "auth.users" ]
+        wget -qO /tmp/avicore-bootstrap.sql https://raw.githubusercontent.com/AviCore-code/Avicore-SMS/main/infra/vps-bootstrap.sql
+        psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 55436 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -f /tmp/avicore-bootstrap.sql
+        wait "$$pgpid"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 55436 -U postgres -d avicore_sms"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+  auth:
+    image: supabase/gotrue:v2.177.0
+    container_name: avicore-sms-auth
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["auth"]
+    environment:
+      GOTRUE_API_HOST: 127.0.0.1
+      GOTRUE_API_PORT: 9998
+      GOTRUE_API_EXTERNAL_URL: https://sms-api.avicore.systems/auth/v1
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@127.0.0.1:55436/avicore_sms?sslmode=disable
+      GOTRUE_SITE_URL: https://avicore-sms.web.app
+      GOTRUE_URI_ALLOW_LIST: https://avicore-sms.web.app,https://avicore.pro
+      GOTRUE_DISABLE_SIGNUP: "true"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_LOG_LEVEL: info
+  rest:
+    image: postgrest/postgrest:v12.2.3
+    container_name: avicore-sms-rest
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGRST_DB_URI: postgres://postgres:${POSTGRES_PASSWORD}@127.0.0.1:55436/avicore_sms?sslmode=disable
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_EXTRA_SEARCH_PATH: public,auth
+      PGRST_DB_MAX_ROWS: 1000
+      PGRST_SERVER_HOST: 127.0.0.1
+      PGRST_SERVER_PORT: 3047
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+      PGRST_OPENAPI_SERVER_PROXY_URI: https://sms-api.avicore.systems
+  caddy:
+    image: caddy:2.10-alpine
+    container_name: avicore-sms-caddy
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      - auth
+      - rest
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+configs:
+  caddyfile:
+    content: |
+      sms-api.avicore.systems {
+        handle_path /auth/v1/* {
+          reverse_proxy 127.0.0.1:9998
+        }
+        handle_path /rest/v1/* {
+          reverse_proxy 127.0.0.1:3047
+        }
+        respond "not found" 404
+      }
+volumes:
+  sms_auth_data:
+  caddy_data:
+  caddy_config:
