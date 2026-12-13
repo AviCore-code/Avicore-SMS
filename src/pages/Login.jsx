@@ -7,6 +7,15 @@ export default function Login() {
   const { user, signIn } = useAuth();
   const navigate = useNavigate();
 
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem("avicore-login-theme");
+      return ["morning", "afternoon", "evening"].includes(saved) ? saved : "evening";
+    } catch {
+      return "evening";
+    }
+  });
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberDevice, setRememberDevice] = useState(true);
@@ -53,12 +62,39 @@ export default function Login() {
     }
   }
 
+  function chooseTheme(nextTheme) {
+    setTheme(nextTheme);
+    try {
+      localStorage.setItem("avicore-login-theme", nextTheme);
+    } catch {
+      // Keep the selected theme for this visit if storage is unavailable.
+    }
+  }
+
   return (
-    <div className="login-page">
+    <div className="login-page" data-theme={theme}>
       <form className="login-card" onSubmit={submit}>
         <div className="login-accent" aria-hidden="true" />
         <div className="login-kicker"><span>SECURE SAFETY OPERATIONS</span><b>SMS</b></div>
         <div className="login-brandline"><img className="login-logo" src={`${import.meta.env.BASE_URL}sundance-thailand.svg`} alt="Sundance Thailand" /><div><h1>Avi<span>Core</span> SMS</h1><p>Sundance Thailand</p></div></div>
+        <fieldset className="login-theme-picker" aria-label="เลือกรูปแบบพื้นหลัง">
+          <legend>พื้นหลัง</legend>
+          {[
+            { id: "morning", label: "เช้า", icon: "☀️" },
+            { id: "afternoon", label: "บ่าย", icon: "🌤️" },
+            { id: "evening", label: "เย็น", icon: "🌙" },
+          ].map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              className={theme === option.id ? "active" : ""}
+              aria-pressed={theme === option.id}
+              onClick={() => chooseTheme(option.id)}
+            >
+              <span aria-hidden="true">{option.icon}</span>{option.label}
+            </button>
+          ))}
+        </fieldset>
         <h2>Welcome back<span>.</span></h2>
         <p className="login-copy">Report hazards, assess risk and manage investigations and corrective actions in one secure workspace.</p>
 
