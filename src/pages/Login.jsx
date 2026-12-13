@@ -72,7 +72,13 @@ export default function Login() {
   }
 
   return (
-    <div className="login-page" data-theme={theme}>
+    <div
+      className="login-page"
+      data-theme={theme}
+      style={{
+        "--login-background-image": `url("${import.meta.env.BASE_URL}avicore-sms-login-background.png")`,
+      }}
+    >
       <form className="login-card" onSubmit={submit}>
         <div className="login-accent" aria-hidden="true" />
         <div className="login-kicker"><span>SECURE SAFETY OPERATIONS</span><b>SMS</b></div>
