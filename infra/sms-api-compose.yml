@@ -29,9 +29,11 @@ services:
       timeout: 5s
       retries: 18
   bootstrap:
-    image: supabase/postgres:17.6.1.136
+    image: postgres:17-alpine
     container_name: avicore-sms-auth-bootstrap
     restart: on-failure
+    healthcheck:
+      disable: true
     network_mode: host
     depends_on:
       auth:
