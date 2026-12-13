@@ -4,7 +4,7 @@ import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_APP_BASE_PATH");
-  const base = env.VITE_APP_BASE_PATH || "/";
+  const base = env.VITE_APP_BASE_PATH || (mode === "sms" ? "/sms/" : "/");
   const asset = (path) => `${base}${path}`;
 
   return {
