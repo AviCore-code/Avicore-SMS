@@ -12,7 +12,9 @@ export const ROUTE_ROLES = Object.freeze({
   hazardLog: ["admin", "safety_manager", "gate_keeper", "investigator", "action_owner"],
   notifications: ROLES,
   documents: ROLES,
-  quality: ["admin", "safety_manager", "gate_keeper", "investigator", "action_owner", "viewer"],
+  // Any staff member can be the auditee of a finding; the database (v7.9 RLS) limits
+  // each user to the findings assigned to them, and auditor actions to admin/safety_manager.
+  quality: ROLES,
   moc: ["admin", "safety_manager", "investigator", "action_owner"],
   training: ROLES,
   knowledge: ROLES,
