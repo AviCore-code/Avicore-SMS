@@ -1,0 +1,11 @@
+OFFLINE AUTHENTICATION SECURITY NOTES
+
+1. ระบบไม่เก็บ Password โดยตรง
+2. Password ใช้สร้าง Encryption Key ด้วย PBKDF2 310,000 iterations
+3. Profile ถูกเข้ารหัสด้วย AES-GCM 256-bit
+4. การใส่ Password ผิดจะถอดรหัสไม่ได้
+5. Offline Access หมดอายุใน 7 วัน
+6. การเปลี่ยน/Reset Password ที่ Server จะไม่ถูกทราบทันทีขณะ Offline
+7. ผู้ดูแลควรกำหนดนโยบายอุปกรณ์ เช่น Windows Login, BitLocker และ Screen Lock
+8. ข้อมูล Offline ใน Browser ไม่เทียบเท่า Hardware-backed Credential
+9. สำหรับระบบความปลอดภัยการบิน ควร Audit และทดสอบ Security ก่อน Production

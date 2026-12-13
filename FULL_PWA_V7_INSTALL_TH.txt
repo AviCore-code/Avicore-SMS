@@ -1,0 +1,30 @@
+AviCore SMS Enterprise v7.0 — Full Progressive Web App
+======================================================
+
+ติดตั้งแบบทับของเดิม
+1. ปิด VS Code / Terminal ที่กำลังรันโปรเจกต์
+2. สำรองโฟลเดอร์เดิม
+3. แตก ZIP นี้แล้วคัดลอกทุกไฟล์ไปทับ C:\AviCore_SMS_Core
+4. เปิด Terminal ในโฟลเดอร์โปรเจกต์
+5. รัน npm install
+6. รัน npm run build
+7. รัน firebase deploy
+
+สิ่งที่เพิ่ม/ปรับ
+- Installable PWA บน Windows, Android, iOS/iPadOS และ macOS
+- Generated Workbox Service Worker เพียงตัวเดียว ลดปัญหา SW ชนกัน
+- Offline application shell และ navigation fallback
+- Cache แบบ Network First สำหรับหน้าและ Supabase GET
+- Cache แบบ Cache First สำหรับ Supabase public storage
+- Cache รูปภาพ ฟอนต์ CSS และ JavaScript
+- Update prompt และ offline-ready prompt
+- Install prompt / iOS Add to Home Screen guidance
+- Online/offline status
+- Offline sync provider และ pending queue status
+- Manifest icons, maskable icon และ app shortcuts
+- Firebase cache headers สำหรับ PWA production
+- Version 7.0.0 / Production PWA
+
+สำคัญ
+- ห้ามนำ public/sw.js แบบเก่ากลับมา เพราะ vite-plugin-pwa จะสร้าง dist/sw.js ให้เอง
+- หลัง Deploy หากเครื่องยังเห็นเวอร์ชันเก่า ให้ปิดแอป เปิดใหม่ และกด Update เมื่อระบบแจ้ง

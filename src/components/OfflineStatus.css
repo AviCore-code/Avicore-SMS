@@ -1,0 +1,43 @@
+.offline-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid #dbe3ee;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.offline-status__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.offline-status.online .offline-status__dot {
+  background: #16a34a;
+}
+
+.offline-status.offline .offline-status__dot {
+  background: #f59e0b;
+}
+
+.offline-status button {
+  border: 0;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: #0b63f6;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.offline-status button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}

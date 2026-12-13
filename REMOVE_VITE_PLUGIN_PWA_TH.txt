@@ -1,0 +1,15 @@
+ถ้า vite.config.js ยังมี vite-plugin-pwa ให้ถอดออกก่อน
+
+ลบบรรทัดประมาณนี้:
+import { VitePWA } from "vite-plugin-pwa";
+
+และลบ:
+VitePWA({...})
+
+จาก array plugins
+
+จากนั้นใน package.json ลบ vite-plugin-pwa ออกจาก devDependencies
+แล้วรัน:
+
+npm install
+npm run build

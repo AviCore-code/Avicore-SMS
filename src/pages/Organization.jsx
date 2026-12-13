@@ -1,0 +1,2 @@
+import PageHeader from "../components/PageHeader.jsx";
+export default function Organization(){return <><PageHeader title="Organization" subtitle="Company, base, fleet and department setup"/><div className="module-grid">{["Company","Bases","Departments","Aircraft","Fleet","Customers"].map(x=><div className="card module" key={x}><h3>{x}</h3><p>Configure {x.toLowerCase()} master records.</p></div>)}</div></>}
