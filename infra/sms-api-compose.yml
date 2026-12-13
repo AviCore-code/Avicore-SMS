@@ -1,7 +1,7 @@
 name: avicore-sms-auth
 services:
   db:
-    image: postgres:17-alpine
+    image: supabase/postgres:17.6.1.136
     container_name: avicore-sms-auth-db
     restart: unless-stopped
     network_mode: host
