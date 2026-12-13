@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider.jsx";
 import { APP_INFO } from "../config/appInfo.js";
+import { AUTH_API_URL } from "../lib/supabase.js";
 
 export default function Login() {
   const { user, signIn } = useAuth();
@@ -20,23 +21,49 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [rememberDevice, setRememberDevice] = useState(true);
   const [isOnline, setIsOnline] = useState(navigator.onLine);
+  const [authServiceStatus, setAuthServiceStatus] = useState("checking");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
+    let active = true;
+
+    async function checkAuthService() {
+      if (!navigator.onLine) {
+        if (active) setAuthServiceStatus("offline");
+        return;
+      }
+
+      if (active) setAuthServiceStatus("checking");
+      try {
+        const response = await fetch(
+          `${AUTH_API_URL.replace(/\/+$/, "")}/auth/v1/health`,
+          { headers: { Accept: "application/json" }, cache: "no-store" }
+        );
+        if (!response.ok) throw new Error("Sign-in service health check failed.");
+        if (active) setAuthServiceStatus("available");
+      } catch {
+        if (active) setAuthServiceStatus("unavailable");
+      }
+    }
+
     function handleOnline() {
       setIsOnline(true);
+      checkAuthService();
     }
 
     function handleOffline() {
       setIsOnline(false);
+      setAuthServiceStatus("offline");
     }
 
+    checkAuthService();
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);
 
     return () => {
+      active = false;
       window.removeEventListener("online", handleOnline);
       window.removeEventListener("offline", handleOffline);
     };
@@ -56,7 +83,12 @@ export default function Login() {
 
       navigate("/dashboard", { replace: true });
     } catch (err) {
-      setError(err?.message || "Unable to sign in.");
+      const message = err?.message || "Unable to sign in.";
+      setError(
+        message === "Failed to fetch"
+          ? "Could not reach the AviCore sign-in service. Check the connection and try again."
+          : message
+      );
     } finally {
       setLoading(false);
     }
@@ -106,13 +138,17 @@ export default function Login() {
 
         <div
           className={`login-connection-status ${
-            isOnline ? "is-online" : "is-offline"
+            authServiceStatus === "available" ? "is-online" : "is-offline"
           }`}
         >
           <span className="connection-dot" />
-          {isOnline
-            ? "ONLINE — Supabase authentication available"
-            : "OFFLINE — registered users only"}
+          {authServiceStatus === "available"
+            ? "ONLINE — VPS sign-in service available"
+            : authServiceStatus === "checking"
+              ? "CHECKING VPS SIGN-IN SERVICE"
+              : authServiceStatus === "offline"
+                ? "OFFLINE — local sign-in only"
+                : "VPS SIGN-IN SERVICE UNAVAILABLE"}
         </div>
 
         <label>

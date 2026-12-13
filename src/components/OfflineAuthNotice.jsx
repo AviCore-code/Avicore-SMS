@@ -15,7 +15,7 @@ export default function OfflineAuthNotice({ isOnline }) {
       }}
     >
       {isOnline
-        ? "Online — Supabase authentication available"
+        ? "Online — AviCore sign-in service available"
         : "Offline — only users previously enabled on this device can sign in"}
     </div>
   );
