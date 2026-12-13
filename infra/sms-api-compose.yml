@@ -72,7 +72,7 @@ services:
       PGRST_DB_EXTRA_SEARCH_PATH: public,auth
       PGRST_DB_MAX_ROWS: 1000
       PGRST_SERVER_HOST: 127.0.0.1
-      PGRST_SERVER_PORT: 3047
+      PGRST_SERVER_PORT: 3050
       PGRST_JWT_SECRET: ${JWT_SECRET}
       PGRST_OPENAPI_SERVER_PROXY_URI: https://sms-api.avicore.systems
   caddy:
@@ -97,7 +97,7 @@ configs:
           reverse_proxy 127.0.0.1:9998
         }
         handle_path /rest/v1/* {
-          reverse_proxy 127.0.0.1:3047
+          reverse_proxy 127.0.0.1:3050
         }
         respond "not found" 404
       }
