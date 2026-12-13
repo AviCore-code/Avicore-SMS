@@ -76,7 +76,7 @@ export default defineConfig(({ mode }) => {
             options: { cacheName: "avicore-pages-v7", networkTimeoutSeconds: 5, expiration: { maxEntries: 50, maxAgeSeconds: 86400 }, cacheableResponse: { statuses: [0, 200] } }
           },
           {
-            urlPattern: /^https:\/\/.*\.supabase\.co\/rest\/v1\//i,
+            urlPattern: /^https:\/\/sms-api\.avicore\.systems\/rest\/v1\//i,
             handler: "NetworkFirst",
             method: "GET",
             options: { cacheName: "avicore-supabase-read-v7", networkTimeoutSeconds: 8, expiration: { maxEntries: 200, maxAgeSeconds: 900 }, cacheableResponse: { statuses: [0, 200] } }
