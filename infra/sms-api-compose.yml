@@ -17,19 +17,19 @@ services:
       - |
         docker-entrypoint.sh postgres -c listen_addresses=127.0.0.1 -p 55436 &
         pgpid=$$!
-        until pg_isready -h 127.0.0.1 -p 55436 -U "$POSTGRES_USER" -d "$POSTGRES_DB"; do sleep 2; done
-        psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 55436 -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "CREATE SCHEMA IF NOT EXISTS auth;"
+        until pg_isready -p 55436 -U postgres -d avicore_sms; do sleep 2; done
+        psql -v ON_ERROR_STOP=1 -p 55436 -U postgres -d avicore_sms -c "CREATE SCHEMA IF NOT EXISTS auth;"
         for i in $$(seq 1 120); do
-          exists=$$(psql -h 127.0.0.1 -p 55436 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -Atqc "SELECT to_regclass('auth.users')" 2>/dev/null || true)
+          exists=$$(psql -p 55436 -U postgres -d avicore_sms -Atqc "SELECT to_regclass('auth.users')" 2>/dev/null || true)
           [ "$$exists" = "auth.users" ] && break
           sleep 2
         done
         [ "$$exists" = "auth.users" ]
         wget -qO /tmp/avicore-bootstrap.sql https://raw.githubusercontent.com/AviCore-code/Avicore-SMS/main/infra/vps-bootstrap.sql
-        psql -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 55436 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -f /tmp/avicore-bootstrap.sql
+        psql -v ON_ERROR_STOP=1 -p 55436 -U postgres -d avicore_sms -f /tmp/avicore-bootstrap.sql
         wait "$$pgpid"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 55436 -U postgres -d avicore_sms"]
+      test: ["CMD-SHELL", "pg_isready -p 55436 -U postgres -d avicore_sms"]
       interval: 10s
       timeout: 5s
       retries: 18
