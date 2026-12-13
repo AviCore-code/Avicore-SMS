@@ -1,5 +1,6 @@
 import { supabase } from "../lib/supabase.js";
 import { getRiskLevel } from "../domain/risk.js";
+import { summarizeTem } from "../domain/tem.js";
 import { QRH_EVENT_GROUPS, QRH_EMERGENCY_SECTIONS, QRH_MALFUNCTION_SECTIONS } from "../config/qrhEventCatalog.js";
 
 const QRH_SECTIONS_BY_GROUP = { EMERGENCY: QRH_EMERGENCY_SECTIONS, MALFUNCTION: QRH_MALFUNCTION_SECTIONS };
@@ -126,7 +127,7 @@ function buildQrhOccurrenceStats(reports, linkRows) {
 }
 
 export async function loadExecutiveDashboard(filters = {}) {
-  const [reports, capa, profiles, hazardLinks] = await Promise.all([
+  const [reports, capa, profiles, hazardLinks, investigations] = await Promise.all([
     safeSelect("safety_reports", "submitted_at"),
     safeSelect("capa_actions", "due_date"),
     safeSelect("profiles", "full_name"),
@@ -140,6 +141,7 @@ export async function loadExecutiveDashboard(filters = {}) {
         }
         return data || [];
       }),
+    safeSelect("investigations"),
   ]);
 
   const filteredReports = reports.filter((report) => {
@@ -291,6 +293,11 @@ export async function loadExecutiveDashboard(filters = {}) {
 
   const qrhStats = buildQrhOccurrenceStats(filteredReports, hazardLinks);
 
+  const investigationByReport = new Map(investigations.map((inv) => [inv.report_id, inv]));
+  const temStats = summarizeTem(
+    filteredReports.map((report) => ({ ...report, investigations: investigationByReport.get(report.id) || null }))
+  );
+
   return {
     generatedAt: new Date().toISOString(),
     reports: filteredReports,
@@ -301,6 +308,7 @@ export async function loadExecutiveDashboard(filters = {}) {
     departments,
     actionRequired,
     qrhStats,
+    temStats,
     recentReports: filteredReports.slice(0, 10),
     upcomingCapa: capa
       .filter((item) => !isClosed(item.status))

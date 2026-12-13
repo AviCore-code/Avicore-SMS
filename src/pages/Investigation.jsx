@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase.js";
 import { listReports, updateReportStatus } from "../services/reportService.js";
 import { listHazardsForReport, linkReportToHazard, unlinkReportFromHazard, searchHazards, suggestHazardsForReport } from "../services/hazardLogService.js";
+import { TemEditor, TemSummary } from "../components/TemSection.jsx";
+import { emptyTem, hasTemContent, normalizeTem, validateTem } from "../domain/tem.js";
 import { QRH_EVENT_GROUPS, QRH_EMERGENCY_SECTIONS, QRH_MALFUNCTION_SECTIONS, QRH_CAS_WARNING_MESSAGES, QRH_CAS_CAUTION_MESSAGES } from "../config/qrhEventCatalog.js";
 
 const QRH_SECTIONS_BY_GROUP = { EMERGENCY: QRH_EMERGENCY_SECTIONS, MALFUNCTION: QRH_MALFUNCTION_SECTIONS };
@@ -177,13 +179,25 @@ export default function Investigation() {
   useEffect(() => { listReports().then((r) => setReports(r.filter((x) => x.status === "INVESTIGATION"))); }, []);
 
   const selectedReport = reports.find((r) => r.id === reportId) || null;
+  const isFlightOps = selectedReport?.report_type === "Flight Operations Report";
+
+  // TEM validation: start from the reporter's TEM so the investigator confirms or corrects it.
+  const [tem, setTem] = useState(emptyTem());
+  useEffect(() => {
+    const reported = selectedReport?.form_data?.tem;
+    setTem(hasTemContent(reported) ? normalizeTem(reported) : emptyTem());
+  }, [reportId]);
+  const temProblems = validateTem(tem);
 
   async function submit(event) {
     event.preventDefault();
     if (saving) return;
+    if (temProblems.length) { setError("Complete or remove the incomplete Threat & Error Management rows."); return; }
     setSaving(true); setError("");
     try {
-      const { error: saveError } = await supabase.from("investigations").upsert({ report_id: reportId, ...form }, { onConflict: "report_id" });
+      const record = { report_id: reportId, ...form };
+      if (hasTemContent(tem)) record.tem_assessment = normalizeTem(tem);
+      const { error: saveError } = await supabase.from("investigations").upsert(record, { onConflict: "report_id" });
       if (saveError) throw saveError;
       await updateReportStatus(reportId, "INVESTIGATION", "CAPA", "INVESTIGATION_COMPLETED");
       setReports((current) => current.filter((report) => report.id !== reportId)); setReportId("");
@@ -197,6 +211,12 @@ export default function Investigation() {
       <form className="panel form-grid" onSubmit={submit}>
         <label className="full">Report<select value={reportId} onChange={(e) => setReportId(e.target.value)} required><option value="">Select report</option>{reports.map((r) => <option key={r.id} value={r.id}>{r.report_no} — {r.title}</option>)}</select></label>
         {Object.entries(form).map(([key, value]) => <label className="full" key={key}>{key.replaceAll("_", " ")}<textarea rows="4" value={value} onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))} required /></label>)}
+        {selectedReport && isFlightOps && (
+          <>
+            <div className="full"><TemSummary tem={selectedReport.form_data?.tem} title="TEM as reported" /></div>
+            <TemEditor value={tem} onChange={setTem} problems={temProblems} />
+          </>
+        )}
         {error && <div className="error-message full">{error}</div>}
         <div className="form-actions full"><button disabled={saving}>{saving ? "Saving..." : "Complete Investigation"}</button></div>
       </form>
