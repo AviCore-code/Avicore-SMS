@@ -6,30 +6,33 @@ services:
     restart: unless-stopped
     network_mode: host
     volumes:
-      - sms_auth_data:/var/lib/postgresql/data
+      - sms_auth_data_v2:/var/lib/postgresql/data
     environment:
-      POSTGRES_DB: avicore_sms
-      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_USER: supabase_admin
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGPORT: "55436"
+      POSTGRES_PORT: "55436"
+      PGDATABASE: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
     command:
       - /bin/sh
       - -ec
       - |
-        docker-entrypoint.sh postgres -c listen_addresses=127.0.0.1 -p 55436 &
+        docker-entrypoint.sh postgres -c config_file=/etc/postgresql/postgresql.conf -c listen_addresses=127.0.0.1 -p 55436 &
         pgpid=$$!
-        until pg_isready -p 55436 -U postgres -d avicore_sms; do sleep 2; done
-        psql -v ON_ERROR_STOP=1 -p 55436 -U postgres -d avicore_sms -c "CREATE SCHEMA IF NOT EXISTS auth;"
+        until pg_isready -p 55436 -U supabase_admin -d postgres; do sleep 2; done
         for i in $$(seq 1 120); do
-          exists=$$(psql -p 55436 -U postgres -d avicore_sms -Atqc "SELECT to_regclass('auth.users')" 2>/dev/null || true)
+          exists=$$(psql -p 55436 -U supabase_admin -d postgres -Atqc "SELECT to_regclass('auth.users')" 2>/dev/null || true)
           [ "$$exists" = "auth.users" ] && break
           sleep 2
         done
         [ "$$exists" = "auth.users" ]
         wget -qO /tmp/avicore-bootstrap.sql https://raw.githubusercontent.com/AviCore-code/Avicore-SMS/main/infra/vps-bootstrap.sql
-        psql -v ON_ERROR_STOP=1 -p 55436 -U postgres -d avicore_sms -f /tmp/avicore-bootstrap.sql
+        psql -v ON_ERROR_STOP=1 -p 55436 -U supabase_admin -d postgres -f /tmp/avicore-bootstrap.sql
         wait "$$pgpid"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -p 55436 -U postgres -d avicore_sms"]
+      test: ["CMD-SHELL", "pg_isready -p 55436 -U supabase_admin -d postgres"]
       interval: 10s
       timeout: 5s
       retries: 18
@@ -47,7 +50,7 @@ services:
       GOTRUE_API_PORT: 9998
       API_EXTERNAL_URL: https://sms-api.avicore.systems/auth/v1
       GOTRUE_DB_DRIVER: postgres
-      GOTRUE_DB_DATABASE_URL: postgres://postgres:${POSTGRES_PASSWORD}@127.0.0.1:55436/avicore_sms?sslmode=disable
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@127.0.0.1:55436/postgres?sslmode=disable
       GOTRUE_SITE_URL: https://avicore-sms.web.app
       GOTRUE_URI_ALLOW_LIST: https://avicore-sms.web.app,https://avicore.pro
       GOTRUE_DISABLE_SIGNUP: "true"
@@ -67,7 +70,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      PGRST_DB_URI: postgres://postgres:${POSTGRES_PASSWORD}@127.0.0.1:55436/avicore_sms?sslmode=disable
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@127.0.0.1:55436/postgres?sslmode=disable
       PGRST_DB_SCHEMAS: public
       PGRST_DB_ANON_ROLE: anon
       PGRST_DB_EXTRA_SEARCH_PATH: public,auth
@@ -77,4 +80,4 @@ services:
       PGRST_JWT_SECRET: ${JWT_SECRET}
       PGRST_OPENAPI_SERVER_PROXY_URI: https://sms-api.avicore.systems
 volumes:
-  sms_auth_data:
+  sms_auth_data_v2:
