@@ -11,6 +11,7 @@ import SafetyTrendChart from "../components/dashboard/SafetyTrendChart.jsx";
 import RiskHeatMap from "../components/dashboard/RiskHeatMap.jsx";
 import DashboardFilterBar from "../components/dashboard/DashboardFilterBar.jsx";
 import NotificationCenter from "../components/dashboard/NotificationCenter.jsx";
+import { TemDashboardPanel } from "../components/TemSection.jsx";
 import { APP_INFO } from "../config/appInfo.js";
 
 const EMPTY = {
@@ -247,6 +248,8 @@ export default function Dashboard() {
           </table>
         </div>
       </section>
+
+      <TemDashboardPanel stats={data.temStats} />
 
       <section className="executive-grid">
         <article className="panel executive-panel">

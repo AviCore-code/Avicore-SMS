@@ -5,6 +5,7 @@ import { uploadAttachment } from "../services/attachmentService.js";
 import { listHazardsForReport, linkReportToHazard, unlinkReportFromHazard, searchHazards, suggestHazardsForReport } from "../services/hazardLogService.js";
 import { useAuth } from "../auth/AuthProvider.jsx";
 import WorkflowStepper from "../components/WorkflowStepper.jsx";
+import { TemSummary } from "../components/TemSection.jsx";
 import { QRH_EVENT_GROUPS, QRH_EMERGENCY_SECTIONS, QRH_MALFUNCTION_SECTIONS, QRH_CAS_WARNING_MESSAGES, QRH_CAS_CAUTION_MESSAGES } from "../config/qrhEventCatalog.js";
 
 const QRH_SECTIONS_BY_GROUP = { EMERGENCY: QRH_EMERGENCY_SECTIONS, MALFUNCTION: QRH_MALFUNCTION_SECTIONS };
@@ -303,6 +304,8 @@ export default function ReportDetail() {
             <div><dt>Department</dt><dd>{report.department || "N/A"}</dd></div>
           </dl>
           <ClassificationPanel formData={report.form_data} />
+          <TemSummary tem={report.form_data?.tem} title="Threat & Error Management (reporter)" />
+          <TemSummary tem={(Array.isArray(report.investigations) ? report.investigations[0] : report.investigations)?.tem_assessment} title="Threat & Error Management" badge="Validated by investigation" />
           <h3>Description</h3><p className="description">{report.description}</p>
           <h3>Immediate Action</h3><p className="description">{report.immediate_action || "None recorded"}</p>
           <h3>Evidence & Attachments</h3>
