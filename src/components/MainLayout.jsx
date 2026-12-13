@@ -15,6 +15,7 @@ const items = [
   ["/investigation", "Investigation", "⌕", ROUTE_ROLES.investigation, "Investigation Module"],
   ["/capa", "Corrective Actions (CAPA)", "↻", ROUTE_ROLES.capa, "Risk Management"],
   ["/hazard-log", "Hazard & Threat Log", "⚠", ROUTE_ROLES.hazardLog, "Risk Management"],
+  ["/risk-assessment", "Risk Assessment", "◇", ROUTE_ROLES.riskAssessment, "Risk Management"],
   ["/notifications", "Notifications", "●", ROUTE_ROLES.notifications, "Workspace"],
   ["/users", "User Management", "♙", ROUTE_ROLES.administration, "Administration"],
   ["/audit-log", "Audit Log", "◫", ROUTE_ROLES.administration, "Administration"],

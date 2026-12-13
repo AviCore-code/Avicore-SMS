@@ -10,6 +10,9 @@ export const ROUTE_ROLES = Object.freeze({
   investigation: ["admin", "safety_manager", "investigator"],
   capa: ["admin", "safety_manager", "action_owner"],
   hazardLog: ["admin", "safety_manager", "gate_keeper", "investigator", "action_owner"],
+  // Every user can read the risk register and act on mitigations assigned to them;
+  // the database (v7.11) limits changes to managers, risk owners and responsibles.
+  riskAssessment: ROLES,
   notifications: ROLES,
   documents: ROLES,
   quality: ["admin", "safety_manager", "gate_keeper", "investigator", "action_owner", "viewer"],
