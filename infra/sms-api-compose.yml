@@ -27,7 +27,7 @@ services:
           [ "$exists" = "yes" ] && break
           sleep 2
         done
-        [ "$$exists" = "auth.users" ]
+        [ "$exists" = "yes" ]
         wget -qO /tmp/avicore-bootstrap.sql https://raw.githubusercontent.com/AviCore-code/Avicore-SMS/main/infra/vps-bootstrap.sql
         psql -v ON_ERROR_STOP=1 -p 55436 -U supabase_admin -d postgres -f /tmp/avicore-bootstrap.sql
         wait "$$pgpid"
