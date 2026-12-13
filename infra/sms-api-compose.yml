@@ -23,8 +23,8 @@ services:
         pgpid=$$!
         until pg_isready -p 55436 -U supabase_admin -d postgres; do sleep 2; done
         for i in $$(seq 1 120); do
-          exists=$$(psql -p 55436 -U supabase_admin -d postgres -Atqc "SELECT to_regclass('auth.users')" 2>/dev/null || true)
-          [ "$$exists" = "auth.users" ] && break
+          exists=$(psql -p 55436 -U supabase_admin -d postgres -Atqc "SELECT CASE WHEN to_regclass('auth.users') IS NULL THEN 'no' ELSE 'yes' END" 2>/dev/null || true)
+          [ "$exists" = "yes" ] && break
           sleep 2
         done
         [ "$$exists" = "auth.users" ]
