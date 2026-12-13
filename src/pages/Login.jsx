@@ -58,7 +58,7 @@ export default function Login() {
       <form className="login-card" onSubmit={submit}>
         <div className="login-accent" aria-hidden="true" />
         <div className="login-kicker"><span>SECURE SAFETY OPERATIONS</span><b>SMS</b></div>
-        <div className="login-brandline"><div className="login-logo">A</div><div><h1>Avi<span>Core</span> SMS</h1><p>Safety Management System</p></div></div>
+        <div className="login-brandline"><img className="login-logo" src={`${import.meta.env.BASE_URL}sundance-thailand.svg`} alt="Sundance Thailand" /><div><h1>Avi<span>Core</span> SMS</h1><p>Sundance Thailand</p></div></div>
         <h2>Welcome back<span>.</span></h2>
         <p className="login-copy">Report hazards, assess risk and manage investigations and corrective actions in one secure workspace.</p>
 

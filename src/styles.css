@@ -241,3 +241,7 @@ button.danger:hover{background:rgba(255,75,92,.26)}
 .qrh-hazard-chip:hover{background:#1f3a5f}
 .qrh-hazard-links small{color:#7388a8;font-size:10px}
 .qrh-no-hazard{color:#7388a8;font-size:10px}
+
+/* Sundance Thailand brand assets */
+.login-brandline .login-logo{width:112px;height:80px;object-fit:contain;flex:none;padding:2px;border:1px solid rgba(255,255,255,.7);border-radius:8px;background:#fff;box-shadow:0 10px 28px rgba(0,0,0,.2)}
+.sidebar .brand-mark{display:block;object-fit:contain;background:#fff;border-radius:6px}

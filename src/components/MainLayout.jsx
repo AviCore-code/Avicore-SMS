@@ -41,10 +41,10 @@ export default function MainLayout() {
       <aside className={`sidebar sliding-menu ${menuOpen ? "open" : ""}`}>
         <button className="sidebar-toggle" type="button" onClick={() => setMenuOpen(value => !value)} aria-label="Toggle navigation"><span>☰</span><b>MENU</b></button>
         <div className="brand">
-          <div className="brand-mark">A</div>
+          <img className="brand-mark" src={`${import.meta.env.BASE_URL}sundance-thailand.svg`} alt="Sundance Thailand" />
           <div>
             <strong>AviCore SMS</strong>
-            <small>Enterprise Admin Portal</small>
+            <small>Sundance Thailand</small>
           </div>
         </div>
 

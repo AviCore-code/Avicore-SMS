@@ -30,9 +30,9 @@ export default defineConfig(({ mode }) => {
       ],
       manifest: {
         id: base,
-        name: "AviCore SMS Enterprise",
+        name: "Sundance Thailand · AviCore SMS Enterprise",
         short_name: "AviCore SMS",
-        description: "Enterprise Aviation Safety Management System",
+        description: "Sundance Thailand · Enterprise Aviation Safety Management System",
         start_url: asset("dashboard"),
         scope: base,
         display: "standalone",
