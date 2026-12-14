@@ -4,6 +4,7 @@ import { highestRisk } from "./riskAssessment.js";
 import { barrierHealth, isReviewDue } from "./bowtie.js";
 import { revisionState } from "./documents.js";
 import { caaStatus, reportAge } from "./reportProcessing.js";
+import { groupSummary } from "./riskRegister.js";
 
 const before = (date, today) => Boolean(date) && String(date).slice(0, 10) < today;
 
@@ -19,6 +20,8 @@ export function summariseModules(data, today = new Date().toISOString().slice(0,
   const audits = data.audits || [];
   const assessments = data.assessments || [];
   const hazards = data.hazards || [];
+  const controlsByHazard = (data.hazardControls || []).reduce((acc, c) => ((acc[c.hazard_id] ||= []).push(c), acc), {});
+  const registerSummary = groupSummary(hazards, controlsByHazard);
   const changes = data.changes || [];
   const bowties = data.bowties || [];
   const barriers = data.barriers || [];
@@ -65,8 +68,10 @@ export function summariseModules(data, today = new Date().toISOString().slice(0,
       { label: "Current risk unacceptable", value: raActive.filter((a) => ["UNACCEPTABLE", "INTOLERABLE"].includes(highestRisk(a.risk_assessment_items, "current")?.tolerability)).length, alert: true },
       { label: "Review overdue", value: raApproved.filter((a) => before(a.review_date, today)).length, alert: true }
     ]),
-    card("hazard", "Hazard log", "/hazard-log", [
+    card("hazard", "Risk register", "/hazard-log", [
       { label: "Open hazards", value: hazards.filter((h) => h.status !== "CLOSED").length },
+      { label: "High risk", value: Object.values(registerSummary).reduce((n, g) => n + g.highRisk, 0), alert: true },
+      { label: "Control gaps", value: Object.values(registerSummary).reduce((n, g) => n + g.gaps, 0), alert: true },
       { label: "Review overdue", value: hazards.filter((h) => h.status !== "CLOSED" && !h.date_review_completed && before(h.target_review_date, today)).length, alert: true }
     ]),
     card("moc", "Management of change", "/moc", [

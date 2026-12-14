@@ -73,3 +73,14 @@ test("report processing duties go to the allocated person, or to processors when
   const gk = collectMyWork(data, { id: "g1", role: "gate_keeper" }, "2026-12-14");
   assert.equal(gk.filter((w) => w.module === "reports" && w.action.includes("CAAT")).length, 0, "r1 is held by its CAAT responsible person and r2 is decided");
 });
+
+test("control owners are asked to rate their risk register controls", async () => {
+  const { collectMyWork } = await import("../src/domain/myWork.js");
+  const items = collectMyWork({ hazardControls: [
+    { id: "c1", description: "Harness", owner_id: "u9", effectiveness: "NOT_ASSESSED", hazard_threat_log: { id: "h1", hazard_no: "HH-1.01", status: "OPEN" } },
+    { id: "c2", description: "Rated", owner_id: "u9", effectiveness: "EFFECTIVE", hazard_threat_log: { id: "h1", hazard_no: "HH-1.01", status: "OPEN" } },
+    { id: "c3", description: "Closed hazard", owner_id: "u9", effectiveness: "NOT_ASSESSED", hazard_threat_log: { id: "h2", hazard_no: "HH-1.02", status: "CLOSED" } }
+  ] }, { id: "u9", role: "reporter" }, "2026-12-14");
+  assert.deepEqual(items.map((i) => i.title), ["HH-1.01 · Harness"]);
+  assert.equal(items[0].action, "Rate control effectiveness");
+});

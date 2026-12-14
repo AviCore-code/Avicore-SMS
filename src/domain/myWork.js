@@ -14,6 +14,7 @@ export const MODULE_LABELS = Object.freeze({
   quality: "Audit findings",
   risk: "Risk assessments",
   moc: "Management of change",
+  hazard: "Risk register controls",
   bowtie: "Bow tie barriers",
   documents: "Documents"
 });
@@ -96,6 +97,10 @@ export function collectMyWork(data, person, today = new Date().toISOString().sli
   }
   for (const b of data.barriers || []) {
     if (b.owner_id === me && (!b.effectiveness || b.effectiveness === "NOT_ASSESSED") && b.bowties?.status === "ACTIVE") out.push(item("bowtie", b.id, `${b.bowties.bowtie_no} · ${b.description}`, "Rate barrier effectiveness", `/bowtie?open=${b.bowties.id}`, null, today));
+  }
+  for (const c of data.hazardControls || []) {
+    const h = c.hazard_threat_log;
+    if (c.owner_id === me && c.effectiveness === "NOT_ASSESSED" && h && h.status !== "CLOSED") out.push(item("hazard", c.id, `${h.hazard_no} · ${c.description}`, "Rate control effectiveness", "/hazard-log", null, today));
   }
   const acked = new Set((data.acknowledgements || []).map((a) => a.revision_id));
   const folders = Object.fromEntries((data.folders || []).map((f) => [f.id, f]));
