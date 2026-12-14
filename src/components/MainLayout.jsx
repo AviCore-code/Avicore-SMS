@@ -13,7 +13,7 @@ const items = [
   ["/review", "Gate Keeper Review", "✓", ROUTE_ROLES.review, "Reporting Module"],
   ["/investigation", "Investigation", "⌕", ROUTE_ROLES.investigation, "Investigation Module"],
   ["/capa", "Corrective Actions (CAPA)", "↻", ROUTE_ROLES.capa, "Risk Management"],
-  ["/hazard-log", "Hazard & Threat Log", "⚠", ROUTE_ROLES.hazardLog, "Risk Management"],
+  ["/hazard-log", "Risk Register", "⚠", ROUTE_ROLES.hazardLog, "Risk Management"],
   ["/risk-assessment", "Risk Assessment", "◇", ROUTE_ROLES.riskAssessment, "Risk Management"],
   ["/bowtie", "Bow Tie Analysis", "⋈", ROUTE_ROLES.bowtie, "Risk Management"],
   ["/moc", "Management of Change", "⇄", ROUTE_ROLES.moc, "Risk Management"],

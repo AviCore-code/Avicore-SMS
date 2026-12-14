@@ -2,6 +2,9 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { listAssessmentsForHazard } from "../services/riskAssessmentService.js";
 import { listBowtiesForHazard } from "../services/bowtieService.js";
+import HazardControlsPanel from "../components/HazardControlsPanel.jsx";
+import { REGISTER_GROUPS, controlCoverage, defaultGroup, groupSummary, groupsForRegister, isRegisterEditor } from "../domain/riskRegister.js";
+import { listControls, listOwners } from "../services/hazardControlService.js";
 
 // Where this hazard is analysed elsewhere: formal risk assessments and bow ties.
 function HazardLinksPanel({ hazardId }) {
@@ -32,6 +35,9 @@ import { useAuth } from "../auth/AuthProvider.jsx";
 
 const EMPTY_HAZARD_FORM = {
   register: "AVIATION",
+  register_group: "FLIGHT_OPS",
+  top_event: "",
+  owner_id: "",
   hazard_no: "",
   hazard_description: "",
   type_of_operation: "",
@@ -183,7 +189,8 @@ export default function HazardLog() {
   const { profile } = useAuth();
   const role = String(profile?.role || "viewer").toLowerCase();
   const canDelete = role === "admin" || role === "safety_manager";
-  const canManage = role !== "viewer";
+  const canManage = isRegisterEditor(role);
+  const userId = profile?.id;
 
   const [register, setRegister] = useState("AVIATION");
   const [hazards, setHazards] = useState([]);
@@ -195,25 +202,36 @@ export default function HazardLog() {
   const [filters, setFilters] = useState({ search: "", status: "ALL" });
   const [confirmDeleteId, setConfirmDeleteId] = useState(null);
   const [expandedId, setExpandedId] = useState(null);
+  const [group, setGroup] = useState("ALL");
+  const [controls, setControls] = useState([]);
+  const [owners, setOwners] = useState([]);
 
   async function refresh() {
     setLoading(true);
     setError("");
     try {
-      setHazards(await listHazards(register));
+      const [rows, ctrl] = await Promise.all([listHazards(register), listControls().catch(() => [])]);
+      setHazards(rows);
+      setControls(ctrl);
     } catch (e) {
       setError(e.message || "Unable to load the hazard and threat log.");
     } finally {
       setLoading(false);
     }
   }
-  useEffect(() => { refresh(); }, [register]);
+  useEffect(() => { refresh(); setGroup("ALL"); }, [register]);
+  useEffect(() => { if (canManage) listOwners().then(setOwners); }, [canManage]);
+
+  const controlsByHazard = useMemo(() => controls.reduce((acc, c) => ((acc[c.hazard_id] ||= []).push(c), acc), {}), [controls]);
+  const summary = useMemo(() => groupSummary(hazards, controlsByHazard), [hazards, controlsByHazard]);
+  const ownerName = (id) => id === userId ? "You" : (owners.find((o) => o.id === id)?.full_name || (id ? "Assigned" : "—"));
 
   const visible = useMemo(() => hazards.filter((h) => {
     const text = `${h.hazard_no} ${h.hazard_description} ${h.sources_of_harm || ""}`.toLowerCase();
     return text.includes(filters.search.toLowerCase())
-      && (filters.status === "ALL" || h.status === filters.status);
-  }), [hazards, filters]);
+      && (filters.status === "ALL" || h.status === filters.status)
+      && (group === "ALL" || h.register_group === group);
+  }), [hazards, filters, group]);
 
   const metrics = {
     total: hazards.length,
@@ -223,7 +241,7 @@ export default function HazardLog() {
   };
 
   function openCreate() {
-    setForm({ ...EMPTY_HAZARD_FORM, register });
+    setForm({ ...EMPTY_HAZARD_FORM, register, register_group: group !== "ALL" ? group : defaultGroup(register) });
     setEditingId(null);
     setShowForm(true);
   }
@@ -231,6 +249,9 @@ export default function HazardLog() {
   function openEdit(hazard) {
     setForm({
       register: hazard.register,
+      register_group: hazard.register_group || defaultGroup(hazard.register),
+      top_event: hazard.top_event || "",
+      owner_id: hazard.owner_id || "",
       hazard_no: hazard.hazard_no,
       hazard_description: hazard.hazard_description,
       type_of_operation: hazard.type_of_operation || "",
@@ -294,8 +315,8 @@ export default function HazardLog() {
     <div className="page-heading">
       <div>
         <p className="executive-eyebrow">SAFETY RISK MANAGEMENT</p>
-        <h1>Hazard and Threat Log</h1>
-        <p>Aviation and HSE hazard identification registers, aligned with ICAO Annex 19 / Doc 9859, CAAT SMS Manual, and ISO 17776 / ISO 45001.</p>
+        <h1>Risk Register</h1>
+        <p>Aviation and HSE hazard registers by group, with each hazard's undesirable event, owner, avoidance and recovery controls, and risk before and after mitigation. Aligned with ICAO Annex 19 / Doc 9859, CAAT SMS Manual and ISO 17776 / ISO 45001.</p>
       </div>
       {canManage && <button onClick={openCreate}>+ New Hazard</button>}
     </div>
@@ -304,6 +325,16 @@ export default function HazardLog() {
       {HAZARD_REGISTERS.map((r) => (
         <button key={r} type="button" className={register === r ? "active" : ""} onClick={() => { setRegister(r); setShowForm(false); }}>
           {HAZARD_REGISTER_LABELS[r]}
+        </button>
+      ))}
+    </div>
+
+    <div className="register-groups">
+      <button type="button" className={group === "ALL" ? "active" : ""} onClick={() => setGroup("ALL")}>All groups</button>
+      {groupsForRegister(register).map((g) => (
+        <button key={g.key} type="button" className={group === g.key ? "active" : ""} onClick={() => setGroup(g.key)}>
+          <strong>{g.label}</strong>
+          <small>{summary[g.key].open} open{summary[g.key].highRisk ? ` · ${summary[g.key].highRisk} high risk` : ""}{summary[g.key].gaps ? ` · ${summary[g.key].gaps} control gaps` : ""}</small>
         </button>
       ))}
     </div>
@@ -329,6 +360,18 @@ export default function HazardLog() {
           Applicable in Operation
         </label>
 
+        <label>Register group
+          <select value={form.register_group} onChange={(e) => setForm({ ...form, register_group: e.target.value })}>
+            {groupsForRegister(form.register).map((g) => <option key={g.key} value={g.key}>{g.label}</option>)}
+          </select>
+        </label>
+        <label>Hazard owner
+          <select value={form.owner_id} onChange={(e) => setForm({ ...form, owner_id: e.target.value })}>
+            <option value="">No owner</option>
+            {owners.map((o) => <option key={o.id} value={o.id}>{o.full_name}{o.department ? ` · ${o.department}` : ""}</option>)}
+          </select>
+        </label>
+
         <label className="full">Hazard Description
           <textarea required rows="2" value={form.hazard_description} onChange={(e) => setForm({ ...form, hazard_description: e.target.value })} />
         </label>
@@ -344,6 +387,10 @@ export default function HazardLog() {
             </select>
           </label>
         )}
+
+        <label className="full">Undesirable event (what happens if control is lost)
+          <input value={form.top_event} onChange={(e) => setForm({ ...form, top_event: e.target.value })} placeholder="e.g. Loss of control in flight, Fall from height" />
+        </label>
 
         <label className="full">Sources of Harm
           <textarea rows="2" value={form.sources_of_harm} onChange={(e) => setForm({ ...form, sources_of_harm: e.target.value })} />
@@ -385,7 +432,7 @@ export default function HazardLog() {
               <th>Hazard No.</th>
               {register === "AVIATION" ? <th>Type / Area</th> : <th>ISO 17776 Category</th>}
               <th>Hazard Description</th>
-              <th>Applicable</th><th>Target Review</th><th>Risk Assessment</th><th>Status</th><th></th>
+              <th>Group / Owner</th><th>Controls</th><th>Target Review</th><th>Risk Assessment</th><th>Status</th><th></th>
             </tr>
           </thead>
           <tbody>
@@ -402,7 +449,8 @@ export default function HazardLog() {
                       : <small>{h.hse_category_no ? `${h.hse_category_no}. ${hseCategoryName(h.hse_category_no)}` : "—"}</small>}
                     </td>
                     <td><span>{h.hazard_description}</span>{h.sources_of_harm && <small>{h.sources_of_harm}</small>}</td>
-                    <td>{h.applicable_in_operation ? "Yes" : "No"}</td>
+                    <td>{REGISTER_GROUPS[h.register_group]?.label || "—"}<small>{ownerName(h.owner_id)}{h.applicable_in_operation ? "" : " · not applicable"}</small></td>
+                    <td>{(() => { const cov = controlCoverage(controlsByHazard[h.id]); return <><small>{cov.PREVENTIVE.total} avoidance · {cov.RECOVERY.total} recovery</small>{cov.gaps.length ? <small className="hazard-flag">{cov.gaps.length === 2 ? "No effective controls" : cov.gaps[0] === "PREVENTIVE" ? "No effective avoidance" : "No effective recovery"}</small> : null}</>; })()}</td>
                     <td className={overdue ? "hazard-flag" : ""}>{h.target_review_date || "—"}{overdue && <small> overdue</small>}</td>
                     <td>
                       <TolerabilityBadge tolerability={tolerability} />
@@ -426,7 +474,8 @@ export default function HazardLog() {
                   </tr>
                   {expandedId === h.id && (
                     <tr className="hazard-assessment-row">
-                      <td colSpan="8">
+                      <td colSpan="9">
+                        <HazardControlsPanel hazard={h} controls={controlsByHazard[h.id] || []} owners={owners} editor={canManage} role={role} userId={userId} onChanged={refresh} onError={setError} />
                         <RiskAssessmentPanel hazard={h} canManage={canManage} onError={setError} onSaved={refresh} />
                         <HazardLinksPanel hazardId={h.id} />
                       </td>
@@ -436,7 +485,7 @@ export default function HazardLog() {
               );
             })}
             {!visible.length && (
-              <tr><td colSpan="8" className="dashboard-empty">{loading ? "Loading..." : "No matching hazard records."}</td></tr>
+              <tr><td colSpan="9" className="dashboard-empty">{loading ? "Loading..." : "No matching hazard records."}</td></tr>
             )}
           </tbody>
         </table>

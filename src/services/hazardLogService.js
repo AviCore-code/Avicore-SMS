@@ -38,6 +38,9 @@ export async function getHazard(id) {
 function buildHazardPayload(payload) {
   return {
     register: payload.register,
+    register_group: payload.register_group || null,
+    top_event: cleanText(payload.top_event),
+    owner_id: payload.owner_id || null,
     hazard_no: cleanText(payload.hazard_no),
     hazard_description: cleanText(payload.hazard_description),
     type_of_operation: cleanText(payload.type_of_operation),

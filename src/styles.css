@@ -306,3 +306,6 @@ button.danger:hover{background:rgba(255,75,92,.26)}
 .processing-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px}
 .processing-inline{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .processing-inline select,.processing-inline input{flex:1;min-width:150px}
+
+/* Risk register (v7.11) */
+.register-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:15px}.register-groups button{text-align:left;border:1px solid #29495a;background:#0d2231;color:#cfe0e6;padding:10px 12px;border-radius:11px}.register-groups button strong,.register-groups button small{display:block}.register-groups button small{margin-top:4px;color:#7f98a5;font-size:11px}.register-groups button.active{border-color:#2ec6d0;background:rgba(8,125,131,.3);color:#fff}.hazard-controls{margin-bottom:14px}.hazard-controls-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.hazard-controls-head h3{margin:0 0 8px}.hazard-controls-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.hazard-controls-grid h4{margin:6px 0}.hazard-controls-grid .hazard-flag{font-size:11px;margin-left:6px}@media(max-width:800px){.hazard-controls-grid{grid-template-columns:1fr}}

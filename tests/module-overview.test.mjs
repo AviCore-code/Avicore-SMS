@@ -56,3 +56,18 @@ test("risk and hazard reviews past their date are flagged", () => {
   assert.equal(stat(cards, "hazard", "Open hazards"), 2);
   assert.equal(stat(cards, "hazard", "Review overdue"), 1);
 });
+
+test("risk register card counts high risk and control gaps", async () => {
+  const { summariseModules } = await import("../src/domain/moduleOverview.js");
+  const cards = summariseModules({
+    hazards: [
+      { id: "h1", status: "OPEN", register_group: "FLIGHT_OPS", hazard_risk_assessment: { current_tolerability: "INTOLERABLE" } },
+      { id: "h2", status: "OPEN", register_group: "GENERAL_HSE", hazard_risk_assessment: null }
+    ],
+    hazardControls: [{ hazard_id: "h2", kind: "PREVENTIVE", effectiveness: "EFFECTIVE" }, { hazard_id: "h2", kind: "RECOVERY", effectiveness: "EFFECTIVE" }]
+  }, "2026-12-14");
+  const card = cards.find((c) => c.key === "hazard");
+  assert.equal(card.title, "Risk register");
+  assert.equal(card.stats.find((s) => s.label === "High risk").value, 1);
+  assert.equal(card.stats.find((s) => s.label === "Control gaps").value, 1);
+});
