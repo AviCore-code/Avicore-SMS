@@ -40,6 +40,29 @@ export const BARRIER_TYPES = Object.freeze({
   ORGANISATIONAL: "Organisational"
 });
 
+// Top events (undesirable events) in use in the operator's previous system (iQSMS,
+// 2026-12-14), offered as suggestions; any other wording is allowed.
+export const TOP_EVENT_SUGGESTIONS = Object.freeze([
+  "Bird or animal strike the aircraft / insect nesting in an aircraft part or system",
+  "Close proximity to other object leading to aircraft damage",
+  "Close proximity to an engine-started helicopter (rotor, blade)",
+  "Crew action deviates from company standards, procedure or regulatory requirement",
+  "Encountering an HSE situation with threat of harm or injury to an individual",
+  "Engineering action deviates from company standards, procedure or regulatory requirement",
+  "Fire, explosion",
+  "Helicopter deviates from intended safe flight path",
+  "Helicopter deviates from safe flight path (loss of aircraft stability due to low visibility)",
+  "Helicopter deviates from safe flight path (loss of aircraft stability)",
+  "Helicopter deviates from safe flight path (unstabilised approach)",
+  "Ignition",
+  "Inadequate or miscommunication during boarding",
+  "Loss of control of overhead equipment",
+  "Payload planning miscalculated or mismanaged",
+  "Planning and recording deviates from company standard, procedure or regulatory requirement",
+  "Release of an unairworthy aircraft to service",
+  "Unauthorised access to aircraft"
+]);
+
 export const EFFECTIVENESS = Object.freeze(["NOT_ASSESSED", "EFFECTIVE", "PARTIAL", "INEFFECTIVE"]);
 export const EFFECTIVENESS_LABELS = Object.freeze({
   NOT_ASSESSED: "Not assessed",

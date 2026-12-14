@@ -1,6 +1,22 @@
 import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
+import { readFileSync } from "node:fs";
+
+// Publishes version.json with the running build, so open pages can tell a new version
+// has been deployed and offer an Update button (src/pwa/versionCheck.js).
+function versionFile() {
+  return {
+    name: "avicore-version-file",
+    generateBundle() {
+      const info = readFileSync(new URL("./src/config/appInfo.js", import.meta.url), "utf8");
+      const version = info.match(/version:\s*"([^"]+)"/)?.[1];
+      const build = info.match(/build:\s*"([^"]+)"/)?.[1];
+      if (!version || !build) throw new Error("appInfo.js needs version and build");
+      this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify({ version, build }) });
+    }
+  };
+}
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "VITE_APP_BASE_PATH");
@@ -11,6 +27,7 @@ export default defineConfig(({ mode }) => {
   base,
   plugins: [
     react(),
+    versionFile(),
     VitePWA({
       registerType: "prompt",
       injectRegister: false,
@@ -69,6 +86,7 @@ export default defineConfig(({ mode }) => {
         clientsClaim: true,
         skipWaiting: false,
         globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,woff,woff2,json}"],
+        globIgnores: ["**/version.json"],
         runtimeCaching: [
           {
             urlPattern: ({ request }) => request.mode === "navigate",

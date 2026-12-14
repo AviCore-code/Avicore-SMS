@@ -24,6 +24,8 @@ export default function PWAManager() {
 
       <UpdatePrompt
         needRefresh={pwa.needRefresh}
+        serverVersion={pwa.serverVersion}
+        updating={pwa.updating}
         offlineReady={pwa.offlineReady}
         onUpdate={pwa.update}
         onDismissRefresh={pwa.dismissRefresh}
