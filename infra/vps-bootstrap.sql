@@ -26,7 +26,12 @@ DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'service_role'
 
 CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid
 LANGUAGE sql STABLE AS $$
-  SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid
+  -- PostgREST v12 passes the user only as request.jwt.claims (JSON); older versions
+  -- used request.jwt.claim.sub. Read both, as Supabase's own definition does.
+  SELECT COALESCE(
+    NULLIF(current_setting('request.jwt.claim.sub', true), ''),
+    NULLIF(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub'
+  )::uuid
 $$;
 
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS email text;

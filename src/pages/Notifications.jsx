@@ -4,6 +4,7 @@ import { useAuth } from "../auth/AuthProvider.jsx";
 import { supabase } from "../lib/supabase.js";
 import { MODULE_LABELS, collectMyWork } from "../domain/myWork.js";
 import { loadMyWork } from "../services/myWorkService.js";
+import EmailSettingsPanel from "../components/EmailSettingsPanel.jsx";
 
 export default function Notifications() {
   const { profile, user } = useAuth();
@@ -63,6 +64,8 @@ export default function Notifications() {
         </div>
         {failed.length > 0 && <p className="moc-hint">Some modules could not be checked just now: {failed.join(", ")}.</p>}
       </section>
+
+      <EmailSettingsPanel userId={person.id} email={person.email} />
 
       {items.length > 0 && (
         <section className="panel notification-list">

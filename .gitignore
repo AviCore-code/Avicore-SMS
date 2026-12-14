@@ -32,3 +32,4 @@ dist-ssr
 .firebaserc
 supabase/.temp/
 *data_import.sql
+dist-notifier
