@@ -8,6 +8,7 @@ import WorkflowStepper from "../components/WorkflowStepper.jsx";
 import { TemSummary } from "../components/TemSection.jsx";
 import { listAssessmentsForReport } from "../services/riskAssessmentService.js";
 import { ASSESSMENT_STATUS_LABELS } from "../domain/riskAssessment.js";
+import { listBarrierEventsForReport } from "../services/bowtieService.js";
 
 // Risk assessments raised from this report (reactive SRM), with a shortcut to start one.
 function ReportRiskAssessmentsPanel({ reportId, canStart }) {
@@ -23,12 +24,34 @@ function ReportRiskAssessmentsPanel({ reportId, canStart }) {
         {items.map((a) => (
           <li key={a.id}>
             <div><strong>{a.assessment_no} rev {a.revision}</strong> — {a.title}</div>
-            <div className="hazard-link-meta"><span className="workflow-status">{ASSESSMENT_STATUS_LABELS[a.status] || a.status}</span><Link to="/risk-assessment">Open</Link></div>
+            <div className="hazard-link-meta"><span className="workflow-status">{ASSESSMENT_STATUS_LABELS[a.status] || a.status}</span><Link to={`/risk-assessment?open=${a.id}`}>Open</Link></div>
           </li>
         ))}
         {loaded && !items.length && <li className="dashboard-empty">No risk assessment has been raised from this report.</li>}
       </ul>
       {canStart && <Link className="button-link" to={`/risk-assessment?report=${reportId}`}>+ Start risk assessment from this report</Link>}
+    </section>
+  );
+}
+// Bow tie barriers whose performance (worked / failed) was recorded against this report.
+function ReportBarrierPanel({ reportId }) {
+  const [events, setEvents] = useState([]);
+  useEffect(() => { listBarrierEventsForReport(reportId).then(setEvents).catch(() => setEvents([])); }, [reportId]);
+  if (!events.length) return null;
+  return (
+    <section className="panel hazard-link-panel">
+      <h2>Barrier performance</h2>
+      <ul className="hazard-link-list">
+        {events.map((ev) => (
+          <li key={ev.id}>
+            <div><strong>{ev.bowtie_barriers?.barrier_no}</strong> — {ev.bowtie_barriers?.description}</div>
+            <div className="hazard-link-meta">
+              <span className={`bt-health bt-${ev.outcome === "WORKED" ? "healthy" : "degraded"}`}>{ev.outcome === "WORKED" ? "Worked" : "Failed"}</span>
+              {ev.bowtie_barriers?.bowties && <Link to={`/bowtie?open=${ev.bowtie_barriers.bowties.id}`}>{ev.bowtie_barriers.bowties.bowtie_no}</Link>}
+            </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -356,6 +379,7 @@ export default function ReportDetail() {
       </section>
       <section className="spacing-top">
         <ReportRiskAssessmentsPanel reportId={report.id} canStart={["admin", "safety_manager"].includes(role)} />
+        <ReportBarrierPanel reportId={report.id} />
       </section>
     </>
   );

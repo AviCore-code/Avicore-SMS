@@ -21,6 +21,9 @@ export const ROUTE_ROLES = Object.freeze({
   // Anyone may raise a change, own it, approve it or be assigned a checklist task;
   // the database (v7.12) limits each action to the right person.
   moc: ROLES,
+  // Everyone reads bow ties and barrier owners rate their barriers; the database (v7.13)
+  // limits diagram changes to managers and event recording to managers/investigators.
+  bowtie: ROLES,
   training: ROLES,
   knowledge: ROLES,
   published: ROLES,

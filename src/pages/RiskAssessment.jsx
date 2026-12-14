@@ -12,6 +12,7 @@ import {
   listAssessments, listRecentReports, saveItem, searchOpenHazards, transitionAssessment, transitionMitigation
 } from "../services/riskAssessmentService.js";
 import { listOpenChanges } from "../services/mocService.js";
+import { listBowtiesForAssessment } from "../services/bowtieService.js";
 
 const STAGES = [["initial", "Initial (no controls)"], ["current", "Current (existing controls)"], ["target", "Target (after mitigation)"]];
 const EMPTY_ASSESSMENT = { title: "", summary: "", department: "", source_type: "PROACTIVE", source_report_id: "", source_moc_id: "", source_ref: "", risk_owner_id: "" };
@@ -145,7 +146,10 @@ function AssessmentDetail({ assessment, role, userId, people, onChanged, onError
   const [step, setStep] = useState(null);
   const [stepInput, setStepInput] = useState({});
   const [history, setHistory] = useState([]);
+  const [bowties, setBowties] = useState([]);
   const personName = (id) => people.find((p) => p.id === id)?.full_name || "";
+
+  useEffect(() => { listBowtiesForAssessment(assessment.id).then(setBowties).catch(() => setBowties([])); }, [assessment.id]);
 
   useEffect(() => {
     listAssessmentHistory(assessment.id).then(setHistory).catch(() => setHistory([]));
@@ -190,6 +194,7 @@ function AssessmentDetail({ assessment, role, userId, people, onChanged, onError
         {assessment.summary && <><dt>Scope</dt><dd>{assessment.summary}</dd></>}
         {assessment.review_date && <><dt>Next review</dt><dd>{assessment.review_date}{isReviewOverdue(assessment) ? " · OVERDUE" : ""}</dd></>}
         {assessment.approval_note && <><dt>Risk acceptance</dt><dd>{assessment.approval_note}</dd></>}
+        {bowties.length > 0 && <><dt>Bow ties</dt><dd>{bowties.map((b) => <Link key={b.id} className="qrh-hazard-chip" to={`/bowtie?open=${b.id}`}>{b.bowtie_no} {b.title}</Link>)}</dd></>}
       </dl>
 
       <h3>Risk items</h3>
