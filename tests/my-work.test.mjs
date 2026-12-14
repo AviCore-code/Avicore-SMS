@@ -31,7 +31,7 @@ test("manager-only steps are not given to other roles", () => {
     investigations: [{ id: "i1", status: "PENDING_REVIEW" }]
   };
   assert.equal(collectMyWork(data, me, today).length, 0);
-  assert.deepEqual(collectMyWork(data, manager, today).map((w) => w.action).sort(), ["Review corrective action plan", "Review investigation", "Review new report", "Verify and close finding"]);
+  assert.deepEqual(collectMyWork(data, manager, today).map((w) => w.action).sort(), ["Decide if reportable to CAAT", "Review corrective action plan", "Review investigation", "Review new report", "Verify and close finding"]);
 });
 
 test("tasks are only due while the change is being implemented, and drafts need nothing", () => {
@@ -57,4 +57,19 @@ test("approved assessments past their review date come back to the owner", () =>
   const work = collectMyWork(data, me, today);
   assert.equal(work.length, 1);
   assert.equal(work[0].action, "Review is due");
+});
+
+test("report processing duties go to the allocated person, or to processors when nobody holds CAAT", () => {
+  const r1 = { id: "r1", report_no: "SR-1", title: "A", status: "INVESTIGATION", submitted_at: "2026-12-10T00:00:00Z" };
+  const r2 = { id: "r2", report_no: "SR-2", title: "B", status: "INVESTIGATION", submitted_at: "2026-12-14T00:00:00Z" };
+  const data = {
+    reports: [r1, r2],
+    processing: [{ report_id: "r2", caa_decision: "NOT_REPORTABLE" }],
+    allocations: [{ report_id: "r1", user_id: "u1", role: "CAA_RESPONSIBLE", safety_reports: r1 }, { report_id: "r1", user_id: "u1", role: "RISK_EVALUATOR", safety_reports: r1 }]
+  };
+  const mine = collectMyWork(data, me, "2026-12-14");
+  assert.deepEqual(mine.map((w) => w.action).sort(), ["Decide if reportable to CAAT", "Evaluate reported risk"]);
+  assert.equal(mine.find((w) => w.action === "Decide if reportable to CAAT").overdue, true);
+  const gk = collectMyWork(data, { id: "g1", role: "gate_keeper" }, "2026-12-14");
+  assert.equal(gk.filter((w) => w.module === "reports" && w.action.includes("CAAT")).length, 0, "r1 is held by its CAAT responsible person and r2 is decided");
 });

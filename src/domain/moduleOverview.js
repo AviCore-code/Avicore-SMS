@@ -3,6 +3,7 @@
 import { highestRisk } from "./riskAssessment.js";
 import { barrierHealth, isReviewDue } from "./bowtie.js";
 import { revisionState } from "./documents.js";
+import { caaStatus, reportAge } from "./reportProcessing.js";
 
 const before = (date, today) => Boolean(date) && String(date).slice(0, 10) < today;
 
@@ -35,7 +36,18 @@ export function summariseModules(data, today = new Date().toISOString().slice(0,
   const eventsByBarrier = events.reduce((acc, e) => ((acc[e.barrier_id] ||= []).push(e), acc), {});
   const docsActive = documents.filter((d) => d.status === "ACTIVE");
 
+  const reports = (data.reports || []).filter((r) => r.status !== "CLOSED");
+  const procByReport = Object.fromEntries((data.processing || []).map((p) => [p.report_id, p]));
+  const now = new Date(`${today}T12:00:00`);
+  const caa = reports.map((r) => caaStatus(procByReport[r.id], r, now));
+
   return [
+    card("reports", "Safety reports", "/reports", [
+      { label: "Open reports", value: reports.length },
+      { label: "Waiting for review", value: reports.filter((r) => r.status === "GATEKEEPER_REVIEW").length },
+      { label: "Waiting over 72 h", value: reports.filter((r) => reportAge(r, now)?.band === "gt72").length, alert: true },
+      { label: "CAAT past 72 h", value: caa.filter((s) => s.overdue).length, alert: true }
+    ]),
     card("investigation", "Investigations", "/investigation", [
       { label: "Open", value: invOpen.length },
       { label: "Awaiting review", value: inv.filter((i) => i.status === "PENDING_REVIEW").length },

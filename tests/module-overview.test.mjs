@@ -7,7 +7,7 @@ const stat = (cards, key, label) => cards.find((c) => c.key === key).stats.find(
 
 test("empty data gives every module a calm card", () => {
   const cards = summariseModules({}, today);
-  assert.deepEqual(cards.map((c) => c.key), ["investigation", "quality", "risk", "hazard", "moc", "bowtie", "documents"]);
+  assert.deepEqual(cards.map((c) => c.key), ["reports", "investigation", "quality", "risk", "hazard", "moc", "bowtie", "documents"]);
   assert.ok(cards.every((c) => c.tone === "good"));
 });
 
