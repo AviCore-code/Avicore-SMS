@@ -1,4 +1,23 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { listAssessmentsForHazard } from "../services/riskAssessmentService.js";
+import { listBowtiesForHazard } from "../services/bowtieService.js";
+
+// Where this hazard is analysed elsewhere: formal risk assessments and bow ties.
+function HazardLinksPanel({ hazardId }) {
+  const [links, setLinks] = useState({ assessments: [], bowties: [] });
+  useEffect(() => {
+    Promise.all([listAssessmentsForHazard(hazardId).catch(() => []), listBowtiesForHazard(hazardId).catch(() => [])])
+      .then(([assessments, bowties]) => setLinks({ assessments, bowties }));
+  }, [hazardId]);
+  if (!links.assessments.length && !links.bowties.length) return null;
+  return (
+    <div className="hazard-cross-links">
+      {links.assessments.map((a) => <Link key={a.id} className="qrh-hazard-chip" to={`/risk-assessment?open=${a.id}`}>{a.assessment_no} rev {a.revision}</Link>)}
+      {links.bowties.map((b) => <Link key={b.id} className="qrh-hazard-chip" to={`/bowtie?open=${b.id}`}>{b.bowtie_no} {b.title}</Link>)}
+    </div>
+  );
+}
 import {
   listHazards, createHazard, updateHazard, setHazardStatus, deleteHazard,
   saveHazardRiskAssessment, acceptHazardRisk
@@ -409,6 +428,7 @@ export default function HazardLog() {
                     <tr className="hazard-assessment-row">
                       <td colSpan="8">
                         <RiskAssessmentPanel hazard={h} canManage={canManage} onError={setError} onSaved={refresh} />
+                        <HazardLinksPanel hazardId={h.id} />
                       </td>
                     </tr>
                   )}

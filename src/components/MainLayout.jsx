@@ -16,6 +16,7 @@ const items = [
   ["/capa", "Corrective Actions (CAPA)", "↻", ROUTE_ROLES.capa, "Risk Management"],
   ["/hazard-log", "Hazard & Threat Log", "⚠", ROUTE_ROLES.hazardLog, "Risk Management"],
   ["/risk-assessment", "Risk Assessment", "◇", ROUTE_ROLES.riskAssessment, "Risk Management"],
+  ["/bowtie", "Bow Tie Analysis", "⋈", ROUTE_ROLES.bowtie, "Risk Management"],
   ["/moc", "Management of Change", "⇄", ROUTE_ROLES.moc, "Risk Management"],
   ["/quality", "Audits & Findings", "☑", ROUTE_ROLES.quality, "Quality Module"],
   ["/notifications", "Notifications", "●", ROUTE_ROLES.notifications, "Workspace"],
