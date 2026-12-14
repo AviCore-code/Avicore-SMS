@@ -35,7 +35,7 @@ export function AuthProvider({ children }) {
 
     const { data, error } = await supabase
       .from("profiles")
-      .select("id,full_name,department,role,is_active")
+      .select("id,full_name,department,role,is_active,staff_category,position")
       .eq("id", userId)
       .maybeSingle();
 

@@ -1,8 +1,11 @@
 import { Navigate, Outlet } from "react-router-dom";
 import { useAuth } from "./AuthProvider.jsx";
-import { hasRouteAccess } from "../domain/accessControl.js";
+import { useModuleAccessRows } from "./useModuleAccess.js";
+import { canAccessModule } from "../domain/roleSettings.js";
 
-export default function RoleRoute({ roles }) {
+export default function RoleRoute({ module }) {
   const { profile } = useAuth();
-  return hasRouteAccess(profile?.role, roles) ? <Outlet /> : <Navigate to="/dashboard" replace />;
+  const rows = useModuleAccessRows(Boolean(profile));
+  if (rows === null) return <div className="empty-state">Loading…</div>;
+  return canAccessModule(profile?.role, module, rows) ? <Outlet /> : <Navigate to="/dashboard" replace />;
 }
