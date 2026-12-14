@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider.jsx";
+import { ASSESSMENT_STATUS_LABELS } from "../domain/riskAssessment.js";
+import { listAssessmentsForFinding } from "../services/riskAssessmentService.js";
 import {
   AUDIT_TYPES, AUDIT_TYPE_LABELS, FINDING_CLASSIFICATIONS, FINDING_CLASSIFICATION_LABELS,
   FINDING_LEVELS, FINDING_LEVEL_LABELS, FINDING_STATE_LABELS, canAuditTransition, canCloseAudit,
@@ -47,6 +50,22 @@ function dueBadge(finding) {
   return <span>{finding.due_date}<small>{days}d left</small></span>;
 }
 
+function FindingRiskPanel({ finding, auditor }) {
+  const [assessments, setAssessments] = useState([]);
+  useEffect(() => { listAssessmentsForFinding(finding.id).then(setAssessments).catch(() => setAssessments([])); }, [finding.id]);
+  if (!assessments.length && !(auditor && finding.state !== "CLOSED")) return null;
+  return (
+    <>
+      <h3>Risk assessment</h3>
+      <ul className="ra-mitigations">
+        {assessments.map((a) => <li key={a.id}><Link to={`/risk-assessment?open=${a.id}`}>{a.assessment_no} rev {a.revision} — {a.title}</Link> · {ASSESSMENT_STATUS_LABELS[a.status]}</li>)}
+        {!assessments.length && <li className="dashboard-empty">No risk assessment linked to this finding.</li>}
+      </ul>
+      {auditor && finding.state !== "CLOSED" && <Link className="button-link" to={`/risk-assessment?finding=${finding.id}`}>+ Start risk assessment for this finding</Link>}
+    </>
+  );
+}
+
 function FindingDetail({ finding, role, userId, onChanged, onError }) {
   const [history, setHistory] = useState([]);
   const [action, setAction] = useState(null);
@@ -87,6 +106,8 @@ function FindingDetail({ finding, role, userId, onChanged, onError }) {
         {finding.auditor_comment && <><dt>Auditor comment</dt><dd>{finding.auditor_comment}</dd></>}
         {finding.verification_note && <><dt>Verification</dt><dd>{finding.verification_note}</dd></>}
       </dl>
+
+      <FindingRiskPanel finding={finding} auditor={isAuditor(role)} />
 
       {actions.length > 0 && !action && (
         <div className="form-actions">
@@ -134,8 +155,9 @@ export default function QualityModule() {
   const [showForm, setShowForm] = useState(false);
   const [auditForm, setAuditForm] = useState(EMPTY_AUDIT);
   const [findingForm, setFindingForm] = useState(EMPTY_FINDING);
-  const [selectedId, setSelectedId] = useState(null);
-  const [filters, setFilters] = useState({ search: "", state: "ACTIVE", level: "ALL" });
+  const [params] = useSearchParams();
+  const [selectedId, setSelectedId] = useState(params.get("open"));
+  const [filters, setFilters] = useState({ search: "", state: params.get("open") ? "ALL" : "ACTIVE", level: "ALL" });
 
   async function refresh() {
     setLoading(true); setError("");
