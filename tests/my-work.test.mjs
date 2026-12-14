@@ -12,7 +12,7 @@ test("gathers work assigned to the person across modules", () => {
     assessments: [{ id: "a1", assessment_no: "RA-0001", title: "T", risk_owner_id: "u1", status: "PENDING_APPROVAL", risk_assessment_items: [{ risk_mitigations: [{ id: "m1", action: "Fit guard", responsible_id: "u1", status: "OPEN", due_date: "2027-01-10" }] }] }],
     changes: [{ id: "c1", moc_no: "MOC-0001", title: "C", status: "IMPLEMENTATION", moc_tasks: [{ id: "t1", title: "Train staff", assignee_id: "u1", status: "OPEN" }, { id: "t2", title: "Other", assignee_id: "x", status: "OPEN" }] }],
     capaActions: [{ id: "k1", action: "Update checklist", owner_email: "me@test.local", status: "OPEN", due_date: "2026-12-20" }],
-    barriers: [{ id: "b1", description: "Pre-flight check", owner_id: "u1", effectiveness: null, bowties: { id: "bt1", bowtie_no: "BT-0001", status: "ACTIVE" } }],
+    barriers: [{ id: "b1", description: "Pre-flight check", owner_id: "u1", effectiveness: "NOT_ASSESSED", bowties: { id: "bt1", bowtie_no: "BT-0001", status: "ACTIVE" } }],
     investigations: [{ id: "i1", investigation_no: "INV-0001", lead_investigator_id: "u1", status: "OPEN" }]
   }, me, today);
   assert.deepEqual(work.map((w) => w.action).sort(), [

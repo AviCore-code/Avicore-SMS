@@ -17,7 +17,7 @@ export async function loadMyWork() {
     findings: supabase.from("qms_findings").select("id,finding_no,description,state,auditee_id,due_date,cap_due_date").neq("state", "CLOSED"),
     assessments: supabase.from("risk_assessments").select("id,assessment_no,title,status,risk_owner_id,review_date,risk_assessment_items(risk_mitigations(id,action,responsible_id,status,due_date))"),
     changes: supabase.from("moc_changes").select("id,moc_no,title,status,owner_id,approver_id,planned_date,moc_tasks(id,title,assignee_id,status,due_date)").in("status", ["PENDING_APPROVAL", "IMPLEMENTATION", "POST_REVIEW"]),
-    barriers: supabase.from("bowtie_barriers").select("id,description,owner_id,effectiveness,bowties(id,bowtie_no,status)").is("effectiveness", null),
+    barriers: supabase.from("bowtie_barriers").select("id,description,owner_id,effectiveness,bowties(id,bowtie_no,status)").eq("effectiveness", "NOT_ASSESSED"),
     documents: supabase.from("documents").select("id,document_no,title,status,folder_id,requires_acknowledgement,audience:document_audience(kind,value),current:document_revisions!documents_current_revision_fk(id,revision_no)").eq("status", "ACTIVE"),
     folders: supabase.from("document_folders").select("id,requires_acknowledgement"),
     acknowledgements: supabase.from("document_acknowledgements").select("revision_id")
