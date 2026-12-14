@@ -21,7 +21,10 @@ test("classification follows the four iQSMS levels", () => {
   assert.equal(eventsFor("Flight Operations Report", "FDM Event", "FDM Event").length, 177);
   assert.ok(eventsFor("Flight Operations Report", "Flight Operations", "Pilot").includes("Situation Awareness"));
   assert.equal(typesFor("HSE (General Safety) Report", "Hazard Identification Report (HID)").length, 10);
+  assert.equal(eventsFor("Aviation Security Report", "Ramp", "Sharp Objects").length, 9);
+  assert.equal(eventsFor("Aircraft Technical, Maintenance and Repair Report", "Engineering", "Human Factors").length, 12);
+  assert.equal(eventsFor("Aircraft Technical, Maintenance and Repair Report", "Continuing Airworthiness", "Documents").length, 29);
   // Branches that stop at the type level have no event classification.
-  assert.deepEqual(eventsFor("Aviation Security Report", "Ramp", "Sharp Objects"), []);
+  assert.deepEqual(eventsFor("Aircraft Technical, Maintenance and Repair Report", "Engineering", "Other"), []);
   assert.deepEqual(typesFor("Unknown", "x"), []);
 });
