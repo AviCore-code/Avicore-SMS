@@ -7,7 +7,7 @@ const stat = (cards, key, label) => cards.find((c) => c.key === key).stats.find(
 
 test("empty data gives every module a calm card", () => {
   const cards = summariseModules({}, today);
-  assert.deepEqual(cards.map((c) => c.key), ["reports", "investigation", "quality", "risk", "hazard", "moc", "bowtie", "documents"]);
+  assert.deepEqual(cards.map((c) => c.key), ["reports", "investigation", "quality", "risk", "hazard", "moc", "bowtie", "losa", "documents"]);
   assert.ok(cards.every((c) => c.tone === "good"));
 });
 
@@ -70,4 +70,16 @@ test("risk register card counts high risk and control gaps", async () => {
   assert.equal(card.title, "Risk register");
   assert.equal(card.stats.find((s) => s.label === "High risk").value, 1);
   assert.equal(card.stats.find((s) => s.label === "Control gaps").value, 1);
+});
+
+test("LOSA card shows programme rates from submitted observations", async () => {
+  const { summariseModules } = await import("../src/domain/moduleOverview.js");
+  const cards = summariseModules({ losa: [
+    { status: "SUBMITTED", phases: ["LANDING"], crm_ratings: {}, tem: { threats: [{ category: "x", type: "y", management: "MISMANAGED" }], errors: [], uas: [] } },
+    { status: "DRAFT", phases: [], crm_ratings: {}, tem: { threats: [], errors: [], uas: [] } }
+  ] }, "2026-12-14");
+  const card = cards.find((c) => c.key === "losa");
+  assert.equal(card.stats.find((s) => s.label === "Flights observed").value, 1);
+  assert.equal(card.stats.find((s) => s.label === "Threats mismanaged").display, "100%");
+  assert.equal(card.tone, "warn");
 });

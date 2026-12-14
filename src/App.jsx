@@ -6,6 +6,7 @@ import QualityModule from "./pages/QualityModule.jsx";
 import RiskAssessment from "./pages/RiskAssessment.jsx";
 import MocModule from "./pages/MocModule.jsx";
 import BowTie from "./pages/BowTie.jsx";
+import LosaObservations from "./pages/LosaObservations.jsx";
 import Documents from "./pages/Documents.jsx";
 // Modules not currently in use by UOA are disabled here (routes removed, pages kept on
 // disk for later reactivation): ModuleWorkspace
@@ -22,6 +23,7 @@ export default function App(){return <Routes>
   <Route element={<RoleRoute roles={ROUTE_ROLES.moc}/>}><Route path="/moc" element={<MocModule/>}/></Route>
   <Route element={<RoleRoute roles={ROUTE_ROLES.documents}/>}><Route path="/documents" element={<Documents/>}/></Route>
   <Route element={<RoleRoute roles={ROUTE_ROLES.bowtie}/>}><Route path="/bowtie" element={<BowTie/>}/></Route>
+  <Route element={<RoleRoute roles={ROUTE_ROLES.losa}/>}><Route path="/losa" element={<LosaObservations/>}/></Route>
   <Route element={<RoleRoute roles={ROUTE_ROLES.createReport}/>}><Route path="/report/new" element={<NewReport/>}/></Route>
   <Route element={<RoleRoute roles={ROUTE_ROLES.reports}/>}><Route path="/reports" element={<ReportList/>}/><Route path="/reports/:id" element={<ReportDetail/>}/></Route>
   <Route element={<RoleRoute roles={ROUTE_ROLES.review}/>}><Route path="/review" element={<ReviewQueue/>}/></Route>

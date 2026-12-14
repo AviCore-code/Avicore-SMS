@@ -5,6 +5,7 @@ import { barrierHealth, isReviewDue } from "./bowtie.js";
 import { revisionState } from "./documents.js";
 import { caaStatus, reportAge } from "./reportProcessing.js";
 import { groupSummary } from "./riskRegister.js";
+import { summarizeLosa } from "./losa.js";
 
 const before = (date, today) => Boolean(date) && String(date).slice(0, 10) < today;
 
@@ -20,6 +21,7 @@ export function summariseModules(data, today = new Date().toISOString().slice(0,
   const audits = data.audits || [];
   const assessments = data.assessments || [];
   const hazards = data.hazards || [];
+  const losa = summarizeLosa(data.losa || []);
   const controlsByHazard = (data.hazardControls || []).reduce((acc, c) => ((acc[c.hazard_id] ||= []).push(c), acc), {});
   const registerSummary = groupSummary(hazards, controlsByHazard);
   const changes = data.changes || [];
@@ -84,6 +86,12 @@ export function summariseModules(data, today = new Date().toISOString().slice(0,
       { label: "Degraded barriers", value: liveBarriers.filter((b) => barrierHealth(b, eventsByBarrier[b.id]).level === "DEGRADED").length, alert: true },
       { label: "Not assessed", value: liveBarriers.filter((b) => b.effectiveness === "NOT_ASSESSED").length },
       { label: "Review overdue", value: btActive.filter((b) => isReviewDue(b, new Date(`${today}T12:00:00`))).length, alert: true }
+    ]),
+    card("losa", "LOSA observations", "/losa", [
+      { label: "Flights observed", value: losa.flights },
+      { label: "Flights with threats", value: losa.flightsWithThreats, display: `${losa.flightsWithThreats}%` },
+      { label: "Threats mismanaged", value: losa.mismanagedThreats, display: `${losa.mismanagedThreats}%`, alert: true },
+      { label: "Flights with UAS", value: losa.flightsWithUas, display: `${losa.flightsWithUas}%`, alert: true }
     ]),
     card("documents", "Documents", "/documents", [
       { label: "Active", value: docsActive.length },

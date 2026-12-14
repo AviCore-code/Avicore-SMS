@@ -9,7 +9,12 @@ export const ROUTE_ROLES = Object.freeze({
   review: ["admin", "safety_manager", "gate_keeper"],
   investigation: ["admin", "safety_manager", "investigator"],
   capa: ["admin", "safety_manager", "action_owner"],
-  hazardLog: ["admin", "safety_manager", "gate_keeper", "investigator", "action_owner"],
+  // Everyone reads the risk register and control owners rate their controls; the
+  // database (v7.20) limits changes to admin, safety_manager and gate_keeper.
+  hazardLog: ROLES,
+  // Any staff member except viewers may record a LOSA observation; the database
+  // (v7.21) shows each observer only their own, and all to the safety office.
+  losa: ROLES.filter((role) => role !== "viewer"),
   // Every user can read the risk register and act on mitigations assigned to them;
   // the database (v7.11) limits changes to managers, risk owners and responsibles.
   riskAssessment: ROLES,
