@@ -11,7 +11,9 @@ async function rows(promise) {
 
 export async function loadMyWork() {
   const sources = {
-    reports: supabase.from("safety_reports").select("id,report_no,title,status").eq("status", "GATEKEEPER_REVIEW"),
+    reports: supabase.from("safety_reports").select("id,report_no,title,status,submitted_at,created_at").neq("status", "CLOSED"),
+    processing: supabase.from("report_processing").select("report_id,caa_decision,caa_due_at,caa_submitted_at,evaluated_likelihood"),
+    allocations: supabase.from("report_allocations").select("report_id,user_id,role,safety_reports(id,report_no,title,status,submitted_at,created_at)"),
     investigations: supabase.from("investigations").select("id,investigation_no,status,lead_investigator_id,due_date,safety_reports:report_id(report_no)").in("status", ["OPEN", "IN_PROGRESS", "PENDING_REVIEW"]),
     capaActions: supabase.from("capa_actions").select("id,action,owner_email,due_date,status").neq("status", "COMPLETED"),
     findings: supabase.from("qms_findings").select("id,finding_no,description,state,auditee_id,due_date,cap_due_date").neq("state", "CLOSED"),

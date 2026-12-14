@@ -58,6 +58,7 @@ function ReportBarrierPanel({ reportId }) {
   );
 }
 import { QRH_EVENT_GROUPS, QRH_EMERGENCY_SECTIONS, QRH_MALFUNCTION_SECTIONS, QRH_CAS_WARNING_MESSAGES, QRH_CAS_CAUTION_MESSAGES } from "../config/qrhEventCatalog.js";
+import ReportProcessingPanel from "../components/ReportProcessingPanel.jsx";
 
 const QRH_SECTIONS_BY_GROUP = { EMERGENCY: QRH_EMERGENCY_SECTIONS, MALFUNCTION: QRH_MALFUNCTION_SECTIONS };
 const QRH_CAS_ALL = [...QRH_CAS_WARNING_MESSAGES.map((m) => ({ ...m, kind: "WARNING" })), ...QRH_CAS_CAUTION_MESSAGES.map((m) => ({ ...m, kind: "CAUTION" }))];
@@ -347,7 +348,7 @@ export default function ReportDetail() {
   const eventDate = report.event_date || report.occurrence_date || "N/A";
   const aircraft = report.aircraft_registration || report.aircraft || "N/A";
   const reportType = report.report_type || report.category || "N/A";
-  const riskLevel = report.risk_level || "LOW";
+  const riskLevel = report.risk || report.risk_level || "LOW";
 
   return (
     <>
@@ -389,6 +390,9 @@ export default function ReportDetail() {
             ))}
           </ol>
         </aside>
+      </section>
+      <section className="spacing-top">
+        <ReportProcessingPanel report={report} role={role} userId={profile?.id} />
       </section>
       <section className="spacing-top">
         <LinkedHazardsPanel reportId={report.id} formData={report.form_data} description={report.description} canLink={canLink} />

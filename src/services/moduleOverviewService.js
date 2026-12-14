@@ -11,6 +11,8 @@ async function rows(query, name, failed) {
 export async function loadModuleOverview() {
   const failed = [];
   const q = {
+    reports: supabase.from("safety_reports").select("id,status,submitted_at,created_at").neq("status", "CLOSED"),
+    processing: supabase.from("report_processing").select("report_id,caa_decision,caa_due_at,caa_submitted_at"),
     investigations: supabase.from("investigations").select("id,status,due_date"),
     findings: supabase.from("qms_findings").select("id,state,level,due_date"),
     audits: supabase.from("qms_audits").select("id,status"),
