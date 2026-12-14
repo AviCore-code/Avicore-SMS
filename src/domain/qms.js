@@ -45,10 +45,13 @@ export const FINDING_CLASSIFICATION_LABELS = Object.freeze({
 export const FINDING_LEVELS = Object.freeze([1, 2, 3]);
 export const FINDING_LEVEL_LABELS = Object.freeze({ 1: "Level 1 — High", 2: "Level 2 — Medium", 3: "Level 3 — Low" });
 
-// Default number of days the auditee has to close a finding, by level. Organisation
-// policy — confirm against the UOA Compliance Monitoring Manual before production use.
-// Must match qms_default_due_days() in supabase/v7_9_qms_audit_module.sql.
-export const DEFAULT_DUE_DAYS = Object.freeze({ 1: 7, 2: 30, 3: 90 });
+// Due periods by finding level, taken from the operator's previous system (iQSMS,
+// "Due Periods", 2026-12-14). DEFAULT_DUE_DAYS is the time to close the finding;
+// DEFAULT_CAP_DAYS is the time to submit the corrective action plan.
+// DEFAULT_DUE_DAYS must match qms_default_due_days() in the database
+// (supabase/v7_14_iqsms_options.sql).
+export const DEFAULT_DUE_DAYS = Object.freeze({ 1: 30, 2: 45, 3: 60 });
+export const DEFAULT_CAP_DAYS = Object.freeze({ 1: 3, 2: 30, 3: 30 });
 
 export const FINDING_STATES = Object.freeze(["OPEN", "CAP_SUBMITTED", "CAP_ACCEPTED", "IMPLEMENTED", "CLOSED"]);
 
@@ -145,6 +148,23 @@ export function defaultFindingDueDate(level, from = new Date()) {
   const base = typeof from === "string" ? new Date(`${from}T00:00:00`) : new Date(from);
   base.setDate(base.getDate() + days);
   return toDateOnly(base);
+}
+
+/** Date the auditee must submit the CAP by: raised date + the CAP period for its level. */
+export function capSubmissionDueDate(finding) {
+  const days = DEFAULT_CAP_DAYS[Number(finding.level)];
+  if (!days || !finding.created_at) return null;
+  const base = new Date(finding.created_at);
+  if (Number.isNaN(base.getTime())) return null;
+  base.setDate(base.getDate() + days);
+  return toDateOnly(base);
+}
+
+/** The CAP is late while the finding is still waiting for one past its CAP due date. */
+export function isCapOverdue(finding, now = new Date()) {
+  if (finding.state !== "OPEN") return false;
+  const due = capSubmissionDueDate(finding);
+  return Boolean(due) && new Date(`${due}T23:59:59.999`).getTime() < now.getTime();
 }
 
 export function isFindingOverdue(finding, now = new Date()) {

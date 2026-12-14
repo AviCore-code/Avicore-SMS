@@ -3,8 +3,9 @@ import { useAuth } from "../auth/AuthProvider.jsx";
 import {
   AUDIT_TYPES, AUDIT_TYPE_LABELS, FINDING_CLASSIFICATIONS, FINDING_CLASSIFICATION_LABELS,
   FINDING_LEVELS, FINDING_LEVEL_LABELS, FINDING_STATE_LABELS, canAuditTransition, canCloseAudit,
-  checkFindingAction, daysUntilDue, defaultFindingDueDate, isAuditor, isFindingOverdue
+  DEFAULT_CAP_DAYS, capSubmissionDueDate, checkFindingAction, daysUntilDue, defaultFindingDueDate, isAuditor, isCapOverdue, isFindingOverdue
 } from "../domain/qms.js";
+import { AUDIT_REGULATIONS, AUDITED_ORGANISATIONS, DEPARTMENTS } from "../config/organisation.js";
 import {
   createAudit, createFinding, listActiveProfiles, listAudits, listFindingHistory, listFindings,
   transitionFinding, updateAuditStatus
@@ -42,6 +43,7 @@ function dueBadge(finding) {
   const days = daysUntilDue(finding);
   if (days === null) return "—";
   if (isFindingOverdue(finding)) return <span className="hazard-flag">Overdue {Math.abs(days)}d</span>;
+  if (isCapOverdue(finding)) return <span className="hazard-flag">CAP late (due {capSubmissionDueDate(finding)})</span>;
   return <span>{finding.due_date}<small>{days}d left</small></span>;
 }
 
@@ -225,12 +227,15 @@ export default function QualityModule() {
         <form className="panel quality-form" onSubmit={submitAudit}>
           <label>Audit subject<input required value={auditForm.title} onChange={(e) => setAuditForm({ ...auditForm, title: e.target.value })} /></label>
           <label>Type<select value={auditForm.audit_type} onChange={(e) => setAuditForm({ ...auditForm, audit_type: e.target.value })}>{AUDIT_TYPES.map((t) => <option key={t} value={t}>{AUDIT_TYPE_LABELS[t]}</option>)}</select></label>
-          <label>Audit area<input value={auditForm.audit_area} onChange={(e) => setAuditForm({ ...auditForm, audit_area: e.target.value })} /></label>
-          <label>Regulation / standard<input value={auditForm.regulation} onChange={(e) => setAuditForm({ ...auditForm, regulation: e.target.value })} /></label>
-          <label>Auditee department<input value={auditForm.auditee_department} onChange={(e) => setAuditForm({ ...auditForm, auditee_department: e.target.value })} /></label>
+          <label>Audit area<input list="qms-departments" value={auditForm.audit_area} onChange={(e) => setAuditForm({ ...auditForm, audit_area: e.target.value })} /></label>
+          <label>Regulation / standard<input list="qms-regulations" value={auditForm.regulation} onChange={(e) => setAuditForm({ ...auditForm, regulation: e.target.value })} /></label>
+          <label>Auditee organisation / department<input list="qms-auditees" value={auditForm.auditee_department} onChange={(e) => setAuditForm({ ...auditForm, auditee_department: e.target.value })} /></label>
           <label>Lead auditor<select value={auditForm.lead_auditor_id} onChange={(e) => setAuditForm({ ...auditForm, lead_auditor_id: e.target.value })}><option value="">—</option>{people.filter((p) => isAuditor(p.role)).map((p) => <option key={p.id} value={p.id}>{p.full_name}</option>)}</select></label>
           <label>Planned date<input type="date" value={auditForm.planned_date} onChange={(e) => setAuditForm({ ...auditForm, planned_date: e.target.value })} /></label>
           <label className="full">Scope<textarea rows="3" value={auditForm.scope} onChange={(e) => setAuditForm({ ...auditForm, scope: e.target.value })} /></label>
+          <datalist id="qms-departments">{DEPARTMENTS.map((d) => <option key={d} value={d} />)}</datalist>
+          <datalist id="qms-regulations">{AUDIT_REGULATIONS.map((r) => <option key={r} value={r} />)}</datalist>
+          <datalist id="qms-auditees">{[...AUDITED_ORGANISATIONS, ...DEPARTMENTS].map((d) => <option key={d} value={d} />)}</datalist>
           <div className="form-actions full"><button>Save audit</button></div>
         </form>
       )}
@@ -242,7 +247,7 @@ export default function QualityModule() {
           <label>Classification<select value={findingForm.classification} onChange={(e) => setFindingForm({ ...findingForm, classification: e.target.value })}>{FINDING_CLASSIFICATIONS.map((c) => <option key={c} value={c}>{FINDING_CLASSIFICATION_LABELS[c]}</option>)}</select></label>
           <label>Level<select value={findingForm.level} onChange={(e) => setFindingForm({ ...findingForm, level: e.target.value })}>{FINDING_LEVELS.map((l) => <option key={l} value={l}>{FINDING_LEVEL_LABELS[l]}</option>)}</select></label>
           <label>Auditee<select required value={findingForm.auditee_id} onChange={(e) => pickAuditee(e.target.value)}><option value="">— select —</option>{people.map((p) => <option key={p.id} value={p.id}>{p.full_name}{p.department ? ` (${p.department})` : ""}</option>)}</select></label>
-          <label>Due date<input type="date" value={findingForm.due_date} placeholder={defaultFindingDueDate(findingForm.level)} onChange={(e) => setFindingForm({ ...findingForm, due_date: e.target.value })} /><small>Default for this level: {defaultFindingDueDate(findingForm.level)}</small></label>
+          <label>Due date<input type="date" value={findingForm.due_date} placeholder={defaultFindingDueDate(findingForm.level)} onChange={(e) => setFindingForm({ ...findingForm, due_date: e.target.value })} /><small>Default for this level: {defaultFindingDueDate(findingForm.level)}. CAP due in {DEFAULT_CAP_DAYS[findingForm.level]} days.</small></label>
           <label className="full">Finding<textarea required rows="4" value={findingForm.description} onChange={(e) => setFindingForm({ ...findingForm, description: e.target.value })} /></label>
           <div className="form-actions full"><button>Raise finding</button></div>
         </form>

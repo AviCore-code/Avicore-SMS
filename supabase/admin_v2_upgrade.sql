@@ -17,4 +17,4 @@ drop policy if exists "settings read authenticated" on public.app_settings;
 create policy "settings read authenticated" on public.app_settings for select to authenticated using (true);
 drop policy if exists "settings admin write" on public.app_settings;
 create policy "settings admin write" on public.app_settings for all to authenticated using (public.current_app_role()='admin') with check (public.current_app_role()='admin');
-insert into public.app_settings(id,settings) values(1,'{"company_name":"UOA Offshore","email_notifications":true,"attachment_limit_mb":20}'::jsonb) on conflict(id) do nothing;
+insert into public.app_settings(id,settings) values(1,'{"company_name":"SUNDANCE THAILAND","email_notifications":true,"attachment_limit_mb":20}'::jsonb) on conflict(id) do nothing;

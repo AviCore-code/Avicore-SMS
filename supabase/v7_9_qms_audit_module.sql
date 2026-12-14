@@ -33,13 +33,13 @@ revoke all on function public.qms_is_auditor() from public;
 grant execute on function public.qms_is_auditor() to authenticated;
 
 -- Default days to close a finding, by level. Organisation policy: confirm against the
--- Compliance Monitoring Manual. Must match DEFAULT_DUE_DAYS in src/domain/qms.js.
+-- Compliance Monitoring Manual. Must match DEFAULT_DUE_DAYS in src/domain/qms.js (updated in v7.14).
 create or replace function public.qms_default_due_days(p_level int)
 returns int
 language sql
 immutable
 as $$
-  select case p_level when 1 then 7 when 2 then 30 when 3 then 90 end;
+  select case p_level when 1 then 30 when 2 then 45 when 3 then 60 end;
 $$;
 
 -- ---------------------------------------------------------------------------

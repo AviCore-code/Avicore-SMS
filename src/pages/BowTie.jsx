@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider.jsx";
 import { SEVERITY_SCALE, severityLabel } from "../domain/hazardLog.js";
 import {
-  BARRIER_TYPES, BOWTIE_STATUS_LABELS, EFFECTIVENESS_LABELS, PROCESSES,
+  BARRIER_TYPES, BOWTIE_STATUS_LABELS, EFFECTIVENESS_LABELS, PROCESSES, TOP_EVENT_SUGGESTIONS,
   barrierHealth, barrierPerformance, canRecordBarrierEvent, checkBarrierAssessment, checkBowtieTransition,
   completenessIssues, isBowtieManager, isReviewDue, weakLines
 } from "../domain/bowtie.js";
@@ -72,7 +72,7 @@ function BowtieForm({ initial, people, onSubmit, onCancel, submitLabel }) {
         </select>
       </label>
       <label>Hazard<input required value={form.hazard} placeholder="e.g. Offshore helideck operations" onChange={(e) => set({ hazard: e.target.value })} /></label>
-      <label className="full">Top event (the moment control is lost)<input required value={form.top_event} placeholder="e.g. Loss of control during helideck landing" onChange={(e) => set({ top_event: e.target.value })} /></label>
+      <label className="full">Top event (the moment control is lost)<input required list="bt-top-events" value={form.top_event} placeholder="Pick a common top event or type your own" onChange={(e) => set({ top_event: e.target.value })} /><datalist id="bt-top-events">{TOP_EVENT_SUGGESTIONS.map((t) => <option key={t} value={t} />)}</datalist></label>
       <label>Supports risk assessment (optional)
         <select value={form.risk_assessment_id || ""} onChange={(e) => set({ risk_assessment_id: e.target.value })}>
           <option value="">Not linked</option>

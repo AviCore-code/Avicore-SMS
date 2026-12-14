@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   assertFindingTransition, canAuditTransition, canCloseAudit, canFindingTransition,
-  checkFindingAction, daysUntilDue, defaultFindingDueDate, isFindingOverdue
+  capSubmissionDueDate, checkFindingAction, daysUntilDue, defaultFindingDueDate, isCapOverdue, isFindingOverdue
 } from "../src/domain/qms.js";
 
 const AUDITEE = "user-auditee";
@@ -45,10 +45,19 @@ test("send-back and close require a recorded reason or evidence", () => {
 });
 
 test("default due dates follow finding level", () => {
-  assert.equal(defaultFindingDueDate(1, "2026-01-01"), "2026-01-08");
-  assert.equal(defaultFindingDueDate(2, "2026-01-01"), "2026-01-31");
-  assert.equal(defaultFindingDueDate(3, "2026-01-01"), "2026-04-01");
+  assert.equal(defaultFindingDueDate(1, "2026-01-01"), "2026-01-31");
+  assert.equal(defaultFindingDueDate(2, "2026-01-01"), "2026-02-15");
+  assert.equal(defaultFindingDueDate(3, "2026-01-01"), "2026-03-02");
   assert.throws(() => defaultFindingDueDate(4, "2026-01-01"), RangeError);
+});
+
+test("CAP must be submitted within the CAP period for the level", () => {
+  const raised = { level: 1, state: "OPEN", created_at: "2026-02-01T08:00:00" };
+  assert.equal(capSubmissionDueDate(raised), "2026-02-04");
+  assert.equal(capSubmissionDueDate({ ...raised, level: 2 }), "2026-03-03");
+  assert.equal(isCapOverdue(raised, new Date("2026-02-04T12:00:00")), false);
+  assert.equal(isCapOverdue(raised, new Date("2026-02-05T00:30:00")), true);
+  assert.equal(isCapOverdue({ ...raised, state: "CAP_SUBMITTED" }, new Date("2026-03-01T00:00:00")), false);
 });
 
 test("overdue and days-left ignore closed findings", () => {
