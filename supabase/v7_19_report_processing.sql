@@ -182,12 +182,12 @@ create policy reports_read_authenticated on public.safety_reports for select to 
 -- so processors get active people's name, department and role (nothing else).
 create or replace function public.rp_directory()
 returns table (id uuid, full_name text, department text, role text)
-language sql stable security definer set search_path = public as $
+language sql stable security definer set search_path = public as $$
   select p.id, p.full_name, p.department, p.role
   from public.profiles p
   where public.rp_is_processor() and coalesce(p.is_active, true)
   order by p.full_name;
-$;
+$$;
 grant execute on function public.rp_directory() to authenticated;
 
 grant select, insert, delete on public.report_allocations to authenticated;
