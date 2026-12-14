@@ -72,7 +72,7 @@ export function collectMyWork(data, person, today = new Date().toISOString().sli
     }
   }
   for (const b of data.barriers || []) {
-    if (b.owner_id === me && !b.effectiveness && b.bowties?.status === "ACTIVE") out.push(item("bowtie", b.id, `${b.bowties.bowtie_no} · ${b.description}`, "Rate barrier effectiveness", `/bowtie?open=${b.bowties.id}`, null, today));
+    if (b.owner_id === me && (!b.effectiveness || b.effectiveness === "NOT_ASSESSED") && b.bowties?.status === "ACTIVE") out.push(item("bowtie", b.id, `${b.bowties.bowtie_no} · ${b.description}`, "Rate barrier effectiveness", `/bowtie?open=${b.bowties.id}`, null, today));
   }
   const acked = new Set((data.acknowledgements || []).map((a) => a.revision_id));
   const folders = Object.fromEntries((data.folders || []).map((f) => [f.id, f]));

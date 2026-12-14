@@ -12,6 +12,12 @@ import RiskHeatMap from "../components/dashboard/RiskHeatMap.jsx";
 import DashboardFilterBar from "../components/dashboard/DashboardFilterBar.jsx";
 import NotificationCenter from "../components/dashboard/NotificationCenter.jsx";
 import { TemDashboardPanel } from "../components/TemSection.jsx";
+import ModuleOverviewPanel from "../components/dashboard/ModuleOverviewPanel.jsx";
+import { summariseModules } from "../domain/moduleOverview.js";
+import { collectMyWork } from "../domain/myWork.js";
+import { loadModuleOverview } from "../services/moduleOverviewService.js";
+import { loadMyWork } from "../services/myWorkService.js";
+import { useAuth } from "../auth/AuthProvider.jsx";
 import { APP_INFO } from "../config/appInfo.js";
 
 const EMPTY = {
@@ -52,6 +58,21 @@ export default function Dashboard() {
   });
   const [live, setLive] = useState(true);
   const [allReports, setAllReports] = useState([]);
+  const { profile, user } = useAuth();
+  const [moduleCards, setModuleCards] = useState(() => summariseModules({}));
+  const [myWorkCount, setMyWorkCount] = useState(null);
+
+  const refreshModules = useCallback(async () => {
+    try {
+      const [overview, work] = await Promise.all([loadModuleOverview(), loadMyWork()]);
+      setModuleCards(summariseModules(overview.data));
+      setMyWorkCount(collectMyWork(work.data, { ...profile, id: profile?.id || user?.id, email: profile?.email || user?.email }).length);
+    } catch {
+      // The report dashboard still works if a module cannot be read.
+    }
+  }, [profile, user]);
+
+  useEffect(() => { refreshModules(); }, [refreshModules]);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -108,7 +129,7 @@ export default function Dashboard() {
           >
             <span></span>{live ? "Live" : "Paused"}
           </button>
-          <button onClick={refresh} disabled={loading}>
+          <button onClick={() => { refresh(); refreshModules(); }} disabled={loading}>
             {loading ? "Refreshing..." : "Refresh"}
           </button>
           <span className="dashboard-version-badge">
@@ -142,6 +163,8 @@ export default function Dashboard() {
       />
 
       <ExecutiveKpiCards metrics={data.metrics} />
+
+      <ModuleOverviewPanel cards={moduleCards} myWorkCount={myWorkCount} />
 
       <section className="panel actionable-reports-panel">
         <div className="panel-header">
