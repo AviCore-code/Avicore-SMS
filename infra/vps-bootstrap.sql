@@ -86,6 +86,7 @@ CREATE POLICY workflow_read_authenticated ON public.workflow_history FOR SELECT 
 DROP POLICY IF EXISTS workflow_insert_authenticated ON public.workflow_history;
 CREATE POLICY workflow_insert_authenticated ON public.workflow_history FOR INSERT TO authenticated WITH CHECK (performed_by=auth.uid() OR performed_by IS NULL);
 
+ALTER TABLE public.investigations ADD COLUMN IF NOT EXISTS tem_assessment jsonb;
 ALTER TABLE public.investigations ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS investigations_role_access ON public.investigations;
 CREATE POLICY investigations_role_access ON public.investigations FOR ALL TO authenticated
