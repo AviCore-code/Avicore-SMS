@@ -1,6 +1,6 @@
 import { supabase } from "../lib/supabase.js";
 
-const ASSESSMENT_SELECT = "*, safety_reports:source_report_id(id,report_no,title), risk_assessment_items(*, hazard_threat_log:hazard_id(id,hazard_no,hazard_description), risk_mitigations(*))";
+const ASSESSMENT_SELECT = "*, safety_reports:source_report_id(id,report_no,title), moc_changes:source_moc_id(id,moc_no,title,status), risk_assessment_items(*, hazard_threat_log:hazard_id(id,hazard_no,hazard_description), risk_mitigations(*))";
 
 function clean(value) {
   const text = String(value ?? "").trim();
@@ -59,6 +59,7 @@ export async function createAssessment(payload) {
       department: clean(payload.department),
       source_type: payload.source_type || "PROACTIVE",
       source_report_id: payload.source_type === "REPORT" ? payload.source_report_id || null : null,
+      source_moc_id: payload.source_type === "MOC" ? payload.source_moc_id || null : null,
       source_ref: clean(payload.source_ref),
       risk_owner_id: payload.risk_owner_id || null
     })
