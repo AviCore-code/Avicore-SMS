@@ -1,7 +1,7 @@
 export const APP_INFO = {
   name: "AviCore SMS",
-  version: "7.11.0",
-  build: "20261214.71100",
+  version: "7.12.0",
+  build: "20261214.71200",
   environment: "Production PWA",
   website: import.meta.env.BASE_URL === "/sms/" ? "https://avicore.pro/sms" : "https://avicore-sms.web.app",
   copyrightYear: 2026,

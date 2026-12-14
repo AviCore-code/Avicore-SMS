@@ -19,6 +19,7 @@ export async function loadModuleOverview() {
     assessments: supabase.from("risk_assessments").select("id,status,review_date,risk_assessment_items(initial_likelihood,initial_severity,current_likelihood,current_severity,target_likelihood,target_severity)"),
     hazards: supabase.from("hazard_threat_log").select("id,status,register_group,target_review_date,date_review_completed,hazard_risk_assessment(current_tolerability,revised_tolerability)"),
     hazardControls: supabase.from("hazard_controls").select("hazard_id,kind,effectiveness"),
+    losa: supabase.from("losa_observations").select("status,phases,tem,crm_ratings"),
     changes: supabase.from("moc_changes").select("id,status,planned_date"),
     bowties: supabase.from("bowties").select("id,status,review_date"),
     barriers: supabase.from("bowtie_barriers").select("id,bowtie_id,effectiveness"),

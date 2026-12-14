@@ -16,6 +16,7 @@ export const MODULE_LABELS = Object.freeze({
   moc: "Management of change",
   hazard: "Risk register controls",
   bowtie: "Bow tie barriers",
+  losa: "LOSA observations",
   documents: "Documents"
 });
 
@@ -101,6 +102,9 @@ export function collectMyWork(data, person, today = new Date().toISOString().sli
   for (const c of data.hazardControls || []) {
     const h = c.hazard_threat_log;
     if (c.owner_id === me && c.effectiveness === "NOT_ASSESSED" && h && h.status !== "CLOSED") out.push(item("hazard", c.id, `${h.hazard_no} · ${c.description}`, "Rate control effectiveness", "/hazard-log", null, today));
+  }
+  for (const o of data.losaDrafts || []) {
+    if (o.observer_id === me && o.status === "DRAFT") out.push(item("losa", o.id, `${o.observation_no} · flight of ${o.observed_on}`, "Finish and submit LOSA observation", "/losa", null, today));
   }
   const acked = new Set((data.acknowledgements || []).map((a) => a.revision_id));
   const folders = Object.fromEntries((data.folders || []).map((f) => [f.id, f]));

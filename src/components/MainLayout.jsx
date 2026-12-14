@@ -12,6 +12,7 @@ const items = [
   ["/reports", "Process Reports", "≣", ROUTE_ROLES.reports, "Reporting Module"],
   ["/review", "Gate Keeper Review", "✓", ROUTE_ROLES.review, "Reporting Module"],
   ["/investigation", "Investigation", "⌕", ROUTE_ROLES.investigation, "Investigation Module"],
+  ["/losa", "LOSA Observations", "◎", ROUTE_ROLES.losa, "Investigation Module"],
   ["/capa", "Corrective Actions (CAPA)", "↻", ROUTE_ROLES.capa, "Risk Management"],
   ["/hazard-log", "Risk Register", "⚠", ROUTE_ROLES.hazardLog, "Risk Management"],
   ["/risk-assessment", "Risk Assessment", "◇", ROUTE_ROLES.riskAssessment, "Risk Management"],

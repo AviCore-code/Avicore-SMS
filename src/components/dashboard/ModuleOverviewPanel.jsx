@@ -17,7 +17,7 @@ export default function ModuleOverviewPanel({ cards, myWorkCount }) {
             <dl>
               {c.stats.map((s) => (
                 <div key={s.label} className={s.alert && s.value > 0 ? "alert" : ""}>
-                  <dt>{s.label}</dt><dd>{s.value}</dd>
+                  <dt>{s.label}</dt><dd>{s.display ?? s.value}</dd>
                 </div>
               ))}
             </dl>

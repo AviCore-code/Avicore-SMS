@@ -84,3 +84,11 @@ test("control owners are asked to rate their risk register controls", async () =
   assert.deepEqual(items.map((i) => i.title), ["HH-1.01 · Harness"]);
   assert.equal(items[0].action, "Rate control effectiveness");
 });
+
+test("observers are reminded to submit their LOSA drafts", () => {
+  const items = collectMyWork({ losaDrafts: [
+    { id: "o1", observation_no: "LOSA-0001", observer_id: "u5", observed_on: "2026-12-10", status: "DRAFT" },
+    { id: "o2", observation_no: "LOSA-0002", observer_id: "u6", observed_on: "2026-12-10", status: "DRAFT" }
+  ] }, { id: "u5", role: "investigator" }, "2026-12-14");
+  assert.deepEqual(items.map((i) => i.action), ["Finish and submit LOSA observation"]);
+});
