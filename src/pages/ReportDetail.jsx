@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { INVESTIGATION_STATUS_LABELS } from "../domain/investigation.js";
 import { getReport } from "../services/reportService.js";
-import { uploadAttachment } from "../services/attachmentService.js";
+import { openAttachment, uploadAttachment } from "../services/attachmentService.js";
 import { listHazardsForReport, linkReportToHazard, unlinkReportFromHazard, searchHazards, suggestHazardsForReport } from "../services/hazardLogService.js";
 import { useAuth } from "../auth/AuthProvider.jsx";
 import WorkflowStepper from "../components/WorkflowStepper.jsx";
@@ -375,7 +375,7 @@ export default function ReportDetail() {
           <h3>Immediate Action</h3><p className="description">{report.immediate_action || "None recorded"}</p>
           <h3>Evidence & Attachments</h3>
           <input type="file" accept="image/*,.pdf" onChange={handleFile} />
-          <ul>{(report.attachments || []).map((a) => <li key={a.id}><a href={a.file_url} target="_blank" rel="noreferrer">{a.file_name}</a></li>)}</ul>
+          <ul>{(report.attachments || []).map((a) => <li key={a.id}><button type="button" className="link-button" onClick={() => openAttachment(a.storage_path).catch((err) => setError(err?.message || "Unable to open the file."))}>{a.file_name}</button></li>)}</ul>
         </article>
         <aside className="panel">
           <h2>Safety Timeline</h2>

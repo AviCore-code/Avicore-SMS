@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { listRevisionsForChange } from "../services/documentService.js";
 import { useAuth } from "../auth/AuthProvider.jsx";
 import {
   CHANGE_TYPES, MOC_CLOSED_STATUSES, MOC_STATUS_LABELS, TASK_STATUS_LABELS,
@@ -49,6 +50,20 @@ function PersonSelect({ label, value, people, onChange, required }) {
         {people.map((p) => <option key={p.id} value={p.id}>{p.full_name}{p.department ? ` (${p.department})` : ""}</option>)}
       </select>
     </label>
+  );
+}
+
+function ChangeDocumentsPanel({ changeId }) {
+  const [revisions, setRevisions] = useState([]);
+  useEffect(() => { listRevisionsForChange(changeId).then(setRevisions).catch(() => setRevisions([])); }, [changeId]);
+  if (!revisions.length) return null;
+  return (
+    <>
+      <h3>Documents issued under this change</h3>
+      <ul className="ra-mitigations">
+        {revisions.map((r) => <li key={r.id}><Link to={`/documents?open=${r.document?.id}`}>{r.document?.document_no} · {r.document?.title}</Link> — {r.revision_no}, valid from {r.valid_from}</li>)}
+      </ul>
+    </>
   );
 }
 
@@ -211,6 +226,8 @@ function ChangeDetail({ change, role, userId, people, onChanged, onError }) {
         <Link className="button-link" to={`/risk-assessment?moc=${change.id}`}>+ Start risk assessment for this change</Link>
       )}
 
+      <ChangeDocumentsPanel changeId={change.id} />
+
       <h3>Implementation checklist</h3>
       <ul className="ra-mitigations">
         {change.tasks.map((t) => <TaskRow key={t.id} task={t} change={change} role={role} userId={userId} personName={personName} editable={tasksEditable} onChanged={onChanged} onError={onError} />)}
@@ -256,7 +273,8 @@ export default function MocModule() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showForm, setShowForm] = useState(false);
-  const [selectedId, setSelectedId] = useState(null);
+  const [params] = useSearchParams();
+  const [selectedId, setSelectedId] = useState(params.get("open"));
   const [filter, setFilter] = useState({ search: "", status: "ACTIVE" });
 
   async function refresh() {

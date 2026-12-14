@@ -272,3 +272,16 @@ button.danger:hover{background:rgba(255,75,92,.26)}
 
 .pre-line{white-space:pre-line}
 .required-mark{color:var(--danger,#b42318)}
+
+.doc-audience{display:grid;gap:8px}
+.doc-audience-add{display:flex;gap:8px;flex-wrap:wrap}
+.doc-audience-add select{flex:1;min-width:160px}
+.doc-chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0}
+.doc-chips li{display:flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(95,218,226,.12);font-size:12px}
+.doc-chips button{padding:0 4px;background:transparent;border:0;color:inherit;cursor:pointer;font-size:14px}
+.doc-ack-toggle{align-self:end}
+.doc-detail-badges{display:flex;gap:6px;flex-wrap:wrap}
+.doc-warn{background:rgba(245,166,35,.18);color:#f5c26b}
+.doc-ack-list{list-style:none;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px;font-size:13px;opacity:.75}
+.doc-ack-list li.done{opacity:1;color:#7ee0a1}
+.doc-revision-form{margin:12px 0;padding:12px;border:1px dashed rgba(95,218,226,.35);border-radius:10px}
