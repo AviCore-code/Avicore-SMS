@@ -5,7 +5,7 @@ import { APP_INFO } from "../config/appInfo.js";
 import { ROUTE_ROLES } from "../domain/accessControl.js";
 
 // Modules not currently in use by UOA are hidden from navigation (Documents,
-// Management of Change, Computer Based Training, Knowledge Base, Published
+// Computer Based Training, Knowledge Base, Published
 // Reports) — their routes and pages remain on disk for later reactivation.
 const items = [
   ["/dashboard", "User Dashboard", "▦", ROUTE_ROLES.dashboard, "Workspace"],
@@ -16,6 +16,7 @@ const items = [
   ["/capa", "Corrective Actions (CAPA)", "↻", ROUTE_ROLES.capa, "Risk Management"],
   ["/hazard-log", "Hazard & Threat Log", "⚠", ROUTE_ROLES.hazardLog, "Risk Management"],
   ["/risk-assessment", "Risk Assessment", "◇", ROUTE_ROLES.riskAssessment, "Risk Management"],
+  ["/moc", "Management of Change", "⇄", ROUTE_ROLES.moc, "Risk Management"],
   ["/quality", "Audits & Findings", "☑", ROUTE_ROLES.quality, "Quality Module"],
   ["/notifications", "Notifications", "●", ROUTE_ROLES.notifications, "Workspace"],
   ["/users", "User Management", "♙", ROUTE_ROLES.administration, "Administration"],

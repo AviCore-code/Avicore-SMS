@@ -18,7 +18,9 @@ export const ROUTE_ROLES = Object.freeze({
   // Any staff member can be the auditee of a finding; the database (v7.9 RLS) limits
   // each user to the findings assigned to them, and auditor actions to admin/safety_manager.
   quality: ROLES,
-  moc: ["admin", "safety_manager", "investigator", "action_owner"],
+  // Anyone may raise a change, own it, approve it or be assigned a checklist task;
+  // the database (v7.12) limits each action to the right person.
+  moc: ROLES,
   training: ROLES,
   knowledge: ROLES,
   published: ROLES,

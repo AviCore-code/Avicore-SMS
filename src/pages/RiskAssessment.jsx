@@ -11,9 +11,10 @@ import {
   addMitigation, createAssessment, deleteItem, deleteMitigation, listActiveProfiles, listAssessmentHistory,
   listAssessments, listRecentReports, saveItem, searchOpenHazards, transitionAssessment, transitionMitigation
 } from "../services/riskAssessmentService.js";
+import { listOpenChanges } from "../services/mocService.js";
 
 const STAGES = [["initial", "Initial (no controls)"], ["current", "Current (existing controls)"], ["target", "Target (after mitigation)"]];
-const EMPTY_ASSESSMENT = { title: "", summary: "", department: "", source_type: "PROACTIVE", source_report_id: "", source_ref: "", risk_owner_id: "" };
+const EMPTY_ASSESSMENT = { title: "", summary: "", department: "", source_type: "PROACTIVE", source_report_id: "", source_moc_id: "", source_ref: "", risk_owner_id: "" };
 const EMPTY_ITEM = { hazard_id: "", hazard: "", consequence: "", existing_controls: "", initial_likelihood: "", initial_severity: "", current_likelihood: "", current_severity: "", target_likelihood: "", target_severity: "" };
 const EMPTY_MITIGATION = { action: "", responsible_id: "", due_date: "" };
 
@@ -181,7 +182,11 @@ function AssessmentDetail({ assessment, role, userId, people, onChanged, onError
       <dl>
         <dt>Status</dt><dd>{ASSESSMENT_STATUS_LABELS[assessment.status]}{assessment.status_comment ? ` — ${assessment.status_comment}` : ""}</dd>
         <dt>Risk owner</dt><dd>{personName(assessment.risk_owner_id) || (assessment.risk_owner_id === userId ? "You" : "Not assigned")}</dd>
-        <dt>Source</dt><dd>{assessment.source_type === "REPORT" && assessment.safety_reports ? <Link to={`/reports/${assessment.safety_reports.id}`}>{assessment.safety_reports.report_no} {assessment.safety_reports.title}</Link> : `${assessment.source_type}${assessment.source_ref ? ` · ${assessment.source_ref}` : ""}`}</dd>
+        <dt>Source</dt><dd>{assessment.source_type === "REPORT" && assessment.safety_reports
+          ? <Link to={`/reports/${assessment.safety_reports.id}`}>{assessment.safety_reports.report_no} {assessment.safety_reports.title}</Link>
+          : assessment.source_type === "MOC" && assessment.moc_changes
+            ? <Link to="/moc">Change {assessment.moc_changes.moc_no} {assessment.moc_changes.title}</Link>
+            : `${assessment.source_type}${assessment.source_ref ? ` · ${assessment.source_ref}` : ""}`}</dd>
         {assessment.summary && <><dt>Scope</dt><dd>{assessment.summary}</dd></>}
         {assessment.review_date && <><dt>Next review</dt><dd>{assessment.review_date}{isReviewOverdue(assessment) ? " · OVERDUE" : ""}</dd></>}
         {assessment.approval_note && <><dt>Risk acceptance</dt><dd>{assessment.approval_note}</dd></>}
@@ -258,16 +263,23 @@ export default function RiskAssessment() {
   const manager = isRiskManager(role);
   const [searchParams] = useSearchParams();
   const reportFromLink = searchParams.get("report");
+  const mocFromLink = searchParams.get("moc");
+  const openFromLink = searchParams.get("open");
 
   const [assessments, setAssessments] = useState([]);
   const [people, setPeople] = useState([]);
   const [reports, setReports] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [showForm, setShowForm] = useState(Boolean(reportFromLink));
-  const [form, setForm] = useState(reportFromLink ? { ...EMPTY_ASSESSMENT, source_type: "REPORT", source_report_id: reportFromLink } : EMPTY_ASSESSMENT);
-  const [selectedId, setSelectedId] = useState(null);
-  const [filter, setFilter] = useState({ search: "", status: "ACTIVE" });
+  const [changes, setChanges] = useState([]);
+  const [showForm, setShowForm] = useState(Boolean(reportFromLink || mocFromLink));
+  const [form, setForm] = useState(
+    reportFromLink ? { ...EMPTY_ASSESSMENT, source_type: "REPORT", source_report_id: reportFromLink }
+      : mocFromLink ? { ...EMPTY_ASSESSMENT, source_type: "MOC", source_moc_id: mocFromLink }
+        : EMPTY_ASSESSMENT
+  );
+  const [selectedId, setSelectedId] = useState(openFromLink);
+  const [filter, setFilter] = useState({ search: "", status: openFromLink ? "ALL" : "ACTIVE" });
 
   async function refresh() {
     setLoading(true); setError("");
@@ -276,7 +288,11 @@ export default function RiskAssessment() {
     finally { setLoading(false); }
   }
   useEffect(() => { refresh(); listActiveProfiles().then(setPeople).catch(() => setPeople([])); }, []);
-  useEffect(() => { if (manager && showForm) listRecentReports().then(setReports).catch(() => setReports([])); }, [manager, showForm]);
+  useEffect(() => {
+    if (!manager || !showForm) return;
+    listRecentReports().then(setReports).catch(() => setReports([]));
+    listOpenChanges().then(setChanges).catch(() => setChanges([]));
+  }, [manager, showForm]);
 
   const myMitigations = useMemo(() => assessments.flatMap((a) => a.items.flatMap((i) => i.mitigations)).filter((m) => m.responsible_id === user?.id && ["OPEN", "NOT_EFFECTIVE"].includes(m.status)).length, [assessments, user?.id]);
 
@@ -339,9 +355,10 @@ export default function RiskAssessment() {
               <option value="MOC">Management of change</option>
             </select>
           </label>
-          {form.source_type === "REPORT"
+          {form.source_type === "MOC" && <label>Change request<select required value={form.source_moc_id} onChange={(e) => setForm({ ...form, source_moc_id: e.target.value })}><option value="">— select —</option>{changes.map((c) => <option key={c.id} value={c.id}>{c.moc_no} {c.title}</option>)}{form.source_moc_id && !changes.some((c) => c.id === form.source_moc_id) && <option value={form.source_moc_id}>Linked change</option>}</select></label>}
+          {form.source_type === "MOC" ? null : form.source_type === "REPORT"
             ? <label>Report<select required value={form.source_report_id} onChange={(e) => setForm({ ...form, source_report_id: e.target.value })}><option value="">— select —</option>{reports.map((r) => <option key={r.id} value={r.id}>{r.report_no} {r.title}</option>)}{form.source_report_id && !reports.some((r) => r.id === form.source_report_id) && <option value={form.source_report_id}>Linked report</option>}</select></label>
-            : <label>Reference (optional)<input value={form.source_ref} placeholder="e.g. finding or MOC number" onChange={(e) => setForm({ ...form, source_ref: e.target.value })} /></label>}
+            : <label>Reference (optional)<input value={form.source_ref} placeholder="e.g. finding number" onChange={(e) => setForm({ ...form, source_ref: e.target.value })} /></label>}
           <label>Risk owner<select value={form.risk_owner_id} onChange={(e) => setForm({ ...form, risk_owner_id: e.target.value })}><option value="">— select —</option>{people.map((p) => <option key={p.id} value={p.id}>{p.full_name}{p.department ? ` (${p.department})` : ""}</option>)}</select></label>
           <label className="full">Scope / summary<textarea rows="3" value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} /></label>
           <div className="form-actions full"><button>Create assessment</button></div>
