@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { INVESTIGATION_STATUS_LABELS } from "../domain/investigation.js";
 import { getReport } from "../services/reportService.js";
 import { uploadAttachment } from "../services/attachmentService.js";
 import { listHazardsForReport, linkReportToHazard, unlinkReportFromHazard, searchHazards, suggestHazardsForReport } from "../services/hazardLogService.js";
 import { useAuth } from "../auth/AuthProvider.jsx";
 import WorkflowStepper from "../components/WorkflowStepper.jsx";
 import { TemSummary } from "../components/TemSection.jsx";
+import { summariseReportForm } from "../config/reportTypeForms.js";
 import { listAssessmentsForReport } from "../services/riskAssessmentService.js";
 import { ASSESSMENT_STATUS_LABELS } from "../domain/riskAssessment.js";
 import { listBarrierEventsForReport } from "../services/bowtieService.js";
@@ -59,6 +61,19 @@ import { QRH_EVENT_GROUPS, QRH_EMERGENCY_SECTIONS, QRH_MALFUNCTION_SECTIONS, QRH
 
 const QRH_SECTIONS_BY_GROUP = { EMERGENCY: QRH_EMERGENCY_SECTIONS, MALFUNCTION: QRH_MALFUNCTION_SECTIONS };
 const QRH_CAS_ALL = [...QRH_CAS_WARNING_MESSAGES.map((m) => ({ ...m, kind: "WARNING" })), ...QRH_CAS_CAUTION_MESSAGES.map((m) => ({ ...m, kind: "CAUTION" }))];
+
+function ReportFormPanel({ reportType, formData }) {
+  const sections = summariseReportForm(reportType, formData);
+  if (!sections.length) return null;
+  return sections.map((section) => (
+    <div key={section.key}>
+      <h3>{section.title}</h3>
+      <dl className="detail-list">
+        {section.items.map((item) => <div key={item.label}><dt>{item.label}</dt><dd className="pre-line">{item.value}</dd></div>)}
+      </dl>
+    </div>
+  ));
+}
 
 function ClassificationPanel({ formData }) {
   const d = formData || {};
@@ -353,6 +368,7 @@ export default function ReportDetail() {
             <div><dt>Department</dt><dd>{report.department || "N/A"}</dd></div>
           </dl>
           <ClassificationPanel formData={report.form_data} />
+          <ReportFormPanel reportType={report.report_type} formData={report.form_data} />
           <TemSummary tem={report.form_data?.tem} title="Threat & Error Management (reporter)" />
           <TemSummary tem={(Array.isArray(report.investigations) ? report.investigations[0] : report.investigations)?.tem_assessment} title="Threat & Error Management" badge="Validated by investigation" />
           <h3>Description</h3><p className="description">{report.description}</p>
@@ -378,6 +394,17 @@ export default function ReportDetail() {
         <LinkedHazardsPanel reportId={report.id} formData={report.form_data} description={report.description} canLink={canLink} />
       </section>
       <section className="spacing-top">
+        {(() => {
+          const inv = Array.isArray(report.investigations) ? report.investigations[0] : report.investigations;
+          if (!inv?.investigation_no) return null;
+          return (
+            <section className="panel hazard-link-panel spacing-top">
+              <h2>Investigation</h2>
+              <p><Link to={`/investigation?open=${inv.id}`}><strong>{inv.investigation_no}</strong></Link> · <span className="workflow-status">{INVESTIGATION_STATUS_LABELS[inv.status] || inv.status}</span>{inv.due_date ? ` · due ${inv.due_date}` : ""}</p>
+              {inv.root_cause && <p><strong>Root cause:</strong> {inv.root_cause}</p>}
+            </section>
+          );
+        })()}
         <ReportRiskAssessmentsPanel reportId={report.id} canStart={["admin", "safety_manager"].includes(role)} />
         <ReportBarrierPanel reportId={report.id} />
       </section>

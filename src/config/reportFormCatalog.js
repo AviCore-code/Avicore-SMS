@@ -14,7 +14,10 @@ const SUB_PEOPLE = ["Company Staff","Contractor / Outsource","Passenger","Visito
 const FACILITY_OWNERS = ["The facilities belonging to the area owner","The facilities belonging to the company"];
 const REQUESTS = ["Request to improve","Request to provide","Request to remove"];
 const IMPROVEMENT_TOPICS = ["Communication","Manpower","Process, Procedure, Documentation","Tools, Equipment, Machine","Training and Competency","Other"];
-const AVSEC_ITEMS = ["AUI","Firearm & Ammunition","Replica Weapons","Sharp Objects","Sporting Equipment","Tools"];
+const AVSEC_ITEMS = {"AUI":["Bomb threat","Crowd control and media handling","Discovery of suspect or prohibited item","Equipment malfunction and power failure","High-risk flight","Hijack","Hostage situation","Increase in security threat","Security breach"],"Firearm & Ammunition":["Ammunition","Loaded firearm","Unloaded firearm"],"Replica Weapons":["Airsoft guns","Cap guns","Fake weapons","Nerf guns","Shields","Toy guns","Toy swords","Water guns"],"Sharp Objects":["Blade knife","Box cutter","Concealed knife","Credit card knife","Folding knife","Nail file (metal)","Pocket knife","Scissors","Surgical blade"],"Sporting Equipment":["Bats / sticks","Dumbbells","Weight plates"],"Tools":["Hammers","Pliers","Screwdrivers","Wrenches"]};
+const CONTINUING_AIRWORTHINESS_EVENTS = ["AD Management","Aircraft Maintenance / Operations Interface","CRS missing","CRS not issued","Damage to primary structure","Damage to propulsion","Damage to secondary structure","Defect deferral","Defect on life-controlled part","Deferred item not reported","Document discrepancy","Documents missing","Failure of emergency system / equipment","Failure from AD","Incorrect assembly","Incorrect maintenance data","Maintenance accomplishment","Maintenance programme","MEL","Mistake in work report","Non-compliance with maintenance procedure","Maintenance procedure reference not defined / wrong","Propulsion","SB Management","Structural","Suspected unapproved part","Systems","Tasks not performed as planned","Work report not received in due time"];
+const HUMAN_FACTORS = ["Complacency","Distraction","Fatigue","Lack of assertiveness","Lack of awareness","Lack of communication","Lack of knowledge","Lack of resources","Lack of teamwork","Norms","Pressure","Stress"];
+const LOGISTICS_DISCREPANCIES = ["Short supply","Over supply","Wrong part number, serial number or batch number against packing list / invoice","Physical damage to the part","Missing document","Other"];
 const ERE_EXERCISES = ["Bomb Threat (against aircraft operation) exercise","Bomb Threat (against parcel or property) exercise","Chemical spill exercise","Crowd control and Media handling exercise","Discovery of suspect or prohibited items exercise","Emergency number update exercise","Equipment malfunction and power failure exercise","Fire Evacuation exercise","Flooding + BCP exercise","Ground Transportation Accident exercise","Helicopter Overdue or accident exercise","High risk flight exercise","Hijack exercise","Hostage exercise","MEDEVAC exercise","Medical Case exercise","Next of Kin update and validity exercise","Other or Ad hoc","Radiation exercise","Sabotage exercise","Security breach exercise","Stop work exercise"];
 
 const each = (keys, value) => Object.fromEntries(keys.map((k) => [k, typeof value === "function" ? value(k) : value]));
@@ -38,16 +41,16 @@ export const REPORT_CLASSIFICATION = {
   },
   "Aircraft Technical, Maintenance and Repair Report": {
     "Confidential Report": leaves(["Confidential Report"]),
-    "Continuing Airworthiness": leaves(["Airworthiness Review","Documents"]),
-    "Engineering": leaves(["Human Factors","Procedure / Document","Property Damage","Other"]),
-    "Logistics": leaves(["Discrepancy","Other"])
+    "Continuing Airworthiness": each(["Airworthiness Review","Documents"], CONTINUING_AIRWORTHINESS_EVENTS),
+    "Engineering": { "Human Factors": HUMAN_FACTORS, ...leaves(["Procedure / Document","Property Damage","Other"]) },
+    "Logistics": { "Discrepancy": LOGISTICS_DISCREPANCIES, ...leaves(["Other"]) }
   },
   "Facilities Maintenance Report": each(["Hangar","Office","Other Area"], () => ({ "Fixing or Repairing": FACILITY_OWNERS, "Request to provide": FACILITY_OWNERS, "Request to remove": FACILITY_OWNERS })),
   "Improvement Suggestion Report": {
     ...each(["Account and Financial","Administrator","Commercial","Engineering","Facilities","Human Resources"], () => each(REQUESTS, IMPROVEMENT_TOPICS)),
     ...each(["Flight Operations","IT","Logistics","Office of Management","Quality Assurance","Safety"], () => leaves(REQUESTS))
   },
-  "Aviation Security Report": each(["Aircraft","Check-In (CPOC Building)","Check-In (PTTEP Building)","Hangar","In-Flight","Office","Ramp","Other"], () => leaves(AVSEC_ITEMS)),
+  "Aviation Security Report": each(["Aircraft","Check-In (CPOC Building)","Check-In (PTTEP Building)","Hangar","In-Flight","Office","Ramp","Other"], () => AVSEC_ITEMS),
   "Emergency Response Exercise Report": each(ERE_EXERCISES, () => leaves(["Finding","Recommendation"]))
 };
 
